@@ -2,14 +2,14 @@ import { Link } from "react-router";
 
 import type { Horse } from "../../services/horse/horse.server";
 import { formatValue } from "../../utils/format-value";
-import { listHref, MAX_SELECTED } from "../../utils/selection";
+import { MAX_SELECTED, type SelectedHorse } from "../../utils/selection";
 
 export interface HorseListProps {
   horses: Pick<Horse, "id" | "name">[];
   page: number;
   totalPages: number;
   selected: string[];
-  onToggle: (id: string) => void;
+  onToggle: (horse: SelectedHorse) => void;
 }
 
 export function HorseList({ horses, page, totalPages, selected, onToggle }: HorseListProps) {
@@ -27,9 +27,10 @@ export function HorseList({ horses, page, totalPages, selected, onToggle }: Hors
               <label className="flex shrink-0 items-center pr-1 pl-4">
                 <input
                   type="checkbox"
+                  value={horse.id}
                   checked={isSelected}
                   disabled={!isSelected && selected.length >= MAX_SELECTED}
-                  onChange={() => onToggle(horse.id)}
+                  onChange={() => onToggle(horse)}
                   className="size-4 accent-blue-700 disabled:opacity-40 dark:accent-blue-500"
                 />
                 <span className="sr-only">Compare {formatValue(horse.name)}</span>
@@ -48,7 +49,7 @@ export function HorseList({ horses, page, totalPages, selected, onToggle }: Hors
         <nav aria-label="Pagination" className="flex items-center justify-between gap-4">
           {page > 1 ? (
             <Link
-              to={listHref(page - 1, selected)}
+              to={`?page=${page - 1}`}
               className="text-blue-700 hover:underline dark:text-blue-500"
             >
               Previous
@@ -61,7 +62,7 @@ export function HorseList({ horses, page, totalPages, selected, onToggle }: Hors
           </span>
           {page < totalPages ? (
             <Link
-              to={listHref(page + 1, selected)}
+              to={`?page=${page + 1}`}
               className="text-blue-700 hover:underline dark:text-blue-500"
             >
               Next

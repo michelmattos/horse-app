@@ -34,18 +34,15 @@ describe("HorseList", () => {
     expect(screen.getByRole("link", { name: "Artax" })).toHaveAttribute("href", "/horses/1");
   });
 
-  it("links to the adjacent pages, keeping the selection", () => {
-    renderPage(2, 3, ["1"]);
+  it("links to the adjacent pages", () => {
+    renderPage(2, 3);
 
     expect(screen.getByText("Page 2 of 3")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Previous" })).toHaveAttribute(
       "href",
-      "/horses?selected=1",
+      "/horses?page=1",
     );
-    expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute(
-      "href",
-      "/horses?page=3&selected=1",
-    );
+    expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute("href", "/horses?page=3");
   });
 
   it("does not link before the first page", () => {

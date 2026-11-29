@@ -5,7 +5,7 @@ import { getAllHorses } from "./services/horse/horse.server";
 import type { Route } from "./+types/compare-horses.route";
 import { HorseComparison } from "./ui/horse-comparison/horse-comparison";
 import { formatValue } from "./utils/format-value";
-import { listHref, MAX_SELECTED, resolveSelection } from "./utils/selection";
+import { MAX_SELECTED } from "./utils/selection";
 import { statRange } from "./utils/stat-scale";
 
 export function meta({ loaderData }: Route.MetaArgs) {
@@ -20,10 +20,13 @@ export function meta({ loaderData }: Route.MetaArgs) {
 
 export async function loader({ url }: Route.LoaderArgs) {
   const ids = url.searchParams.getAll("id");
-  const horses = await getAllHorses();
-  const compared = resolveSelection(horses, ids);
+  if (ids.length !== MAX_SELECTED || new Set(ids).size !== ids.length) {
+    throw new Response("Horses not found", { status: 404 });
+  }
 
-  if (ids.length !== MAX_SELECTED || compared.length !== MAX_SELECTED) {
+  const horses = await getAllHorses();
+  const compared = ids.flatMap((id) => horses.find((horse) => horse.id === id) ?? []);
+  if (compared.length !== ids.length) {
     throw new Response("Horses not found", { status: 404 });
   }
 
@@ -41,13 +44,7 @@ export default function CompareHorses({ loaderData }: Route.ComponentProps) {
 
   return (
     <main className="container mx-auto max-w-xl space-y-6 px-4 pt-16 pb-4">
-      <Link
-        to={listHref(
-          1,
-          horses.map(({ id }) => id),
-        )}
-        className="inline-block text-blue-700 hover:underline dark:text-blue-500"
-      >
+      <Link to="/horses" className="inline-block text-blue-700 hover:underline dark:text-blue-500">
         Back to horses
       </Link>
       <h1 className="text-2xl font-semibold">Compare horses</h1>

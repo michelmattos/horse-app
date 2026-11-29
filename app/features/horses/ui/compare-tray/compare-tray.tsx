@@ -1,3 +1,5 @@
+import { useRef } from "react";
+import { flushSync } from "react-dom";
 import { Link } from "react-router";
 
 import { formatValue } from "../../utils/format-value";
@@ -11,12 +13,26 @@ export interface CompareTrayProps {
 const BUTTON = "shrink-0 rounded-xl bg-blue-700 px-4 py-2 text-sm font-medium text-white";
 
 export function CompareTray({ selected, onRemove }: CompareTrayProps) {
+  const trayRef = useRef<HTMLElement>(null);
+
   if (selected.length === 0) return null;
+
+  // The focused button unmounts, so hand focus to the other pick's button, or
+  // to the horse's checkbox once the tray is gone.
+  function remove(id: string) {
+    flushSync(() => onRemove(id));
+    const next =
+      trayRef.current?.querySelector<HTMLElement>("li button") ??
+      document.querySelector<HTMLElement>(`input[type="checkbox"][value="${CSS.escape(id)}"]`);
+    next?.focus();
+  }
 
   const slots = Array.from({ length: MAX_SELECTED }, (_, index) => selected[index]);
 
   return (
     <section
+      ref={trayRef}
+      data-compare-tray
       aria-label="Comparison"
       className="fixed inset-x-0 bottom-0 border-t border-gray-200 bg-white/95 backdrop-blur dark:border-gray-700 dark:bg-gray-950/95"
     >
@@ -32,7 +48,7 @@ export function CompareTray({ selected, onRemove }: CompareTrayProps) {
                 <button
                   type="button"
                   aria-label={`Remove ${formatValue(horse.name)}`}
-                  onClick={() => onRemove(horse.id)}
+                  onClick={() => remove(horse.id)}
                   className="grid size-10 shrink-0 place-items-center rounded-xl text-lg text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
                 >
                   ×

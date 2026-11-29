@@ -20,9 +20,10 @@ export interface HorseComparisonProps {
 
 const BAR_COLORS = ["bg-blue-600 dark:bg-blue-400", "bg-orange-500 dark:bg-orange-400"];
 
-// The first horse's column mirrors the second's so their bars meet in the middle.
+// The first horse's column mirrors the second's so their bars meet in the
+// middle. Both must keep the same padding so equal widths mean equal values.
 function columnClass(index: number) {
-  return index === 0 ? "py-3 pr-px pl-2 text-right" : "py-3 pr-4 pl-px text-left";
+  return index === 0 ? "py-3 pr-px pl-4 text-right" : "py-3 pr-4 pl-px text-left";
 }
 
 function valueClass(index: number) {
