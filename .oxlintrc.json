@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["eslint", "typescript", "unicorn", "oxc", "react", "jsx-a11y", "import", "vitest"],
+  "jsPlugins": ["./lint/architecture-plugin.js"],
   "categories": {
     "correctness": "error",
     "suspicious": "warn"
@@ -19,7 +20,8 @@
         "argsIgnorePattern": "^_",
         "varsIgnorePattern": "^_"
       }
-    ]
+    ],
+    "architecture/feature-boundaries": "error"
   },
   "settings": {
     "react": {

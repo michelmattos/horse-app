@@ -54,6 +54,29 @@ docker compose --profile prod up --build
 
 Your application will be available at `http://localhost:5173`.
 
+## Project Structure
+
+The app uses a feature-based architecture:
+
+```
+app/
+├── features/
+│   └── [feature-name]/
+│       ├── [page-name].route.tsx   # route module (loader, action, component)
+│       ├── [page-name].e2e.ts      # Playwright test for that page
+│       ├── ui/[component]/         # components (+ unit tests) used only by this feature
+│       ├── services/[service]/     # APIs used by this feature's loaders/actions
+│       └── utils/                  # other helpers used only by this feature
+├── shared/{ui,services,utils}/     # code reused by 2+ features
+├── routes.ts                       # maps URLs to `*.route.tsx` modules
+└── root.tsx
+```
+
+A feature must never import from another feature, and `app/shared` must never
+import from a feature. Use relative imports inside a feature and move code needed
+by a second feature into `app/shared`. `bun run lint` enforces this via the
+`architecture/feature-boundaries` rule (`lint/architecture-plugin.js`).
+
 ## Building for Production
 
 Create a production build:
