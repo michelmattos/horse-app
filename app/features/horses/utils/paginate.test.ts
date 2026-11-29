@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { paginate, parsePage } from "./paginate";
+import { pageParamSchema, paginate } from "./paginate";
 
 const range = (length: number) => Array.from({ length }, (_, i) => i);
 
@@ -31,12 +31,12 @@ describe("paginate", () => {
   });
 });
 
-describe("parsePage", () => {
-  it("accepts positive integers only", () => {
-    expect(parsePage("1")).toBe(1);
-    expect(parsePage("42")).toBe(42);
+describe("pageParamSchema", () => {
+  it("accepts positive integers and defaults to the first page", () => {
+    expect(pageParamSchema.parse(undefined)).toBe(1);
+    expect(pageParamSchema.parse("42")).toBe(42);
     for (const invalid of ["", "0", "-1", "01", "1.5", "2e1", " 2", "abc"]) {
-      expect(parsePage(invalid)).toBeUndefined();
+      expect(pageParamSchema.safeParse(invalid).success).toBe(false);
     }
   });
 });

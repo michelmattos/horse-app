@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { createRoutesStub } from "react-router";
 import { describe, expect, it } from "vitest";
 
 import { HorseList } from "./horse-list";
@@ -7,11 +7,13 @@ import { HorseList } from "./horse-list";
 const horses = [{ id: "1", name: "Artax" }];
 
 function renderPage(page: number, totalPages: number) {
-  render(
-    <MemoryRouter initialEntries={["/horses/"]}>
-      <HorseList horses={horses} page={page} totalPages={totalPages} />
-    </MemoryRouter>,
-  );
+  const Stub = createRoutesStub([
+    {
+      path: "/horses",
+      Component: () => <HorseList horses={horses} page={page} totalPages={totalPages} />,
+    },
+  ]);
+  render(<Stub initialEntries={["/horses"]} />);
 }
 
 describe("HorseList", () => {
@@ -21,9 +23,9 @@ describe("HorseList", () => {
     expect(screen.getByText("Page 2 of 3")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Previous" })).toHaveAttribute(
       "href",
-      "/horses/?page=1",
+      "/horses?page=1",
     );
-    expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute("href", "/horses/?page=3");
+    expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute("href", "/horses?page=3");
   });
 
   it("does not link before the first page", () => {

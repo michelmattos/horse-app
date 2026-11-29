@@ -1,6 +1,7 @@
+import { z } from "zod";
+
 export interface Page<T> {
   items: T[];
-  /** 1-based number of the returned page. */
   page: number;
   /** Always at least 1, even when there are no items. */
   totalPages: number;
@@ -17,7 +18,8 @@ export function paginate<T>(items: readonly T[], page: number, pageSize: number)
   return { items: items.slice(start, start + pageSize), page: current, totalPages };
 }
 
-/** Parses a `?page=` search param: a positive integer, or `undefined` when invalid. */
-export function parsePage(value: string): number | undefined {
-  return /^[1-9]\d*$/.test(value) ? Number(value) : undefined;
-}
+export const pageParamSchema = z
+  .string()
+  .regex(/^[1-9]\d*$/)
+  .transform(Number)
+  .default(1);
