@@ -1,17 +1,17 @@
-import { type AnimalType, getAnimalType } from "../../utils/animal-type";
+import type { AnimalType } from "../../utils/animal-type";
 import { formatValue } from "../../utils/format-value";
 
 const ANIMAL_TYPE_LABELS: Record<AnimalType, string> = { horse: "Horse", pony: "Pony" };
 
 export interface HorseDetailsProps {
+  type: AnimalType | null;
   profile: {
     favouriteFood: string | null;
     physical: { height: number | null; weight: number | null } | null;
   } | null;
 }
 
-export function HorseDetails({ profile }: HorseDetailsProps) {
-  const type = getAnimalType(profile?.physical?.weight);
+export function HorseDetails({ type, profile }: HorseDetailsProps) {
   const fields = [
     { label: "Type", value: type && ANIMAL_TYPE_LABELS[type] },
     { label: "Favourite food", value: profile?.favouriteFood },

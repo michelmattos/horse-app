@@ -23,7 +23,7 @@ export default function ViewHorse({ loaderData }: Route.ComponentProps) {
         Back to horses
       </Link>
       <h1 className="text-2xl font-semibold">{formatValue(horse.name)}</h1>
-      <HorseDetails profile={horse.profile} />
+      <HorseDetails type={horse.type} profile={horse.profile} />
     </main>
   );
 }

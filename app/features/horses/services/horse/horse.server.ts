@@ -2,20 +2,25 @@ import { z } from "zod";
 
 import { env } from "~/shared/utils/env.server";
 
+import { getAnimalType } from "../../utils/animal-type";
+
 // The backend only requires `name`: it stores and returns `null` for any
 // profile field a horse was created without.
-const HorseSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  profile: z
-    .object({
-      favouriteFood: z.string().nullable(),
-      physical: z
-        .object({ height: z.number().nullable(), weight: z.number().nullable() })
-        .nullable(),
-    })
-    .nullable(),
-});
+const HorseSchema = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    profile: z
+      .object({
+        favouriteFood: z.string().nullable(),
+        physical: z
+          .object({ height: z.number().nullable(), weight: z.number().nullable() })
+          .nullable(),
+      })
+      .nullable(),
+  })
+  // `type` isn't part of the backend contract: strip it before sending a horse back.
+  .transform((horse) => ({ ...horse, type: getAnimalType(horse.profile?.physical?.weight) }));
 
 export type Horse = z.infer<typeof HorseSchema>;
 
