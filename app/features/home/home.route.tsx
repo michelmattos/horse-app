@@ -1,9 +1,8 @@
 import { useEffect } from "react";
 
-import { API_URL } from "~/config.server";
-
-import type { Route } from "./+types/home";
-import { Welcome } from "../welcome/welcome";
+import type { Route } from "./+types/home.route";
+import { getHorses } from "./services/horse/horse.server";
+import { Welcome } from "./ui/welcome/welcome";
 
 export function meta(_args: Route.MetaArgs) {
   return [
@@ -13,11 +12,7 @@ export function meta(_args: Route.MetaArgs) {
 }
 
 export async function loader() {
-  const response = await fetch(`${API_URL}/horse`);
-  if (!response.ok) {
-    throw new Response("Failed to load horses", { status: 502 });
-  }
-  return { horses: await response.json() };
+  return { horses: await getHorses() };
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {

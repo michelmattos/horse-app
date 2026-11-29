@@ -9,7 +9,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     include: ["**/*.test.{ts,tsx}"],
-    exclude: [...configDefaults.exclude, "e2e/**", "build/**", ".react-router/**"],
+    exclude: [...configDefaults.exclude, "build/**", ".react-router/**"],
     setupFiles: ["./vitest.setup.ts"],
   },
 });

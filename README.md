@@ -26,6 +26,12 @@ npm install
 
 ### Development
 
+Create your local environment file (it is gitignored):
+
+```bash
+cp .env.example .env
+```
+
 Start the development server with HMR (this also starts the backend API container):
 
 ```bash
@@ -35,8 +41,10 @@ bun run dev
 ### Backend API
 
 The backend API (`firstaml/horse-test`) runs in a container defined in `compose.yaml`
-and listens on `http://localhost:3016`. Server code reads its URL from `API_URL`
-(see `app/config.server.ts`).
+and listens on `http://localhost:3016`. Server code reads its URL from the `API_URL`
+environment variable through `app/shared/utils/env.server.ts`, which fails fast when it
+is missing. Locally it comes from `.env`, which `vite.config.ts` loads for the dev
+server and build. In production (`bun run start`, Docker) set it in the real environment.
 
 ```bash
 bun run api:up    # start the API and wait until it is healthy
@@ -53,6 +61,36 @@ docker compose --profile prod up --build
 ```
 
 Your application will be available at `http://localhost:5173`.
+
+## Project Structure
+
+The app uses a feature-based architecture:
+
+```
+app/
+├── features/
+│   └── [feature-name]/
+│       ├── [page-name].route.tsx   # route module (loader, action, component)
+│       ├── [page-name].e2e.ts      # Playwright test for that page
+│       ├── ui/[component]/         # components (+ unit tests) used only by this feature
+│       ├── services/[service]/     # APIs used by this feature's loaders/actions
+│       └── utils/                  # other helpers used only by this feature
+├── shared/{ui,services,utils}/     # code reused by 2+ features and app-wide code
+│                                   # (e.g. utils/env.server.ts)
+├── routes.ts                       # maps URLs to `*.route.tsx` modules
+├── root.tsx
+└── app.css
+```
+
+A feature may only import from itself, `app/shared` and packages. `app/shared` may
+only import from `app/shared` and packages. Use relative imports inside a feature and
+move code needed by a second feature into `app/shared`.
+
+`bun run lint` enforces these import boundaries, and that `app/features` holds only
+feature folders, via the `architecture/feature-boundaries` rule
+(`lint/architecture-plugin.js`). Naming and folder conventions (`*.route.tsx`,
+`*.e2e.ts`, `ui`/`services`/`utils`) and registering routes in `app/routes.ts` are
+not checked automatically.
 
 ## Building for Production
 

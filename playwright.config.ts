@@ -5,7 +5,7 @@ const baseURL = `http://localhost:${PORT}`;
 const API_URL = "http://localhost:3016";
 
 export default defineConfig({
-  testDir: "e2e",
+  testDir: "app",
   testMatch: "**/*.e2e.@(ts|tsx)",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
