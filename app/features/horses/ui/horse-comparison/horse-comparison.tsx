@@ -23,11 +23,11 @@ const BAR_COLORS = ["bg-blue-600 dark:bg-blue-400", "bg-orange-500 dark:bg-orang
 // The first horse's column mirrors the second's so their bars meet in the
 // middle. Both must keep the same padding so equal widths mean equal values.
 function columnClass(index: number) {
-  return index === 0 ? "py-3 pr-px pl-4 text-right" : "py-3 pr-4 pl-px text-left";
+  return index === 0 ? "py-3 pr-px pl-2 text-right sm:pl-4" : "py-3 pr-2 pl-px text-left sm:pr-4";
 }
 
 function valueClass(index: number) {
-  return index === 0 ? "pr-3" : "pl-3";
+  return index === 0 ? "pr-2 sm:pr-3" : "pl-2 sm:pl-3";
 }
 
 export function HorseComparison({ horses, ranges }: HorseComparisonProps) {
@@ -48,15 +48,17 @@ export function HorseComparison({ horses, ranges }: HorseComparisonProps) {
 
   return (
     <div className="overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-700">
-      <table className="w-full table-fixed">
+      <table className="w-full table-fixed text-sm sm:text-base">
         <colgroup>
-          <col className="w-1/4" />
+          <col className="w-[30%]" />
           <col />
           <col />
         </colgroup>
         <thead className="border-b border-gray-200 dark:border-gray-700">
           <tr>
-            <td aria-hidden="true" />
+            <td>
+              <span className="sr-only">Stat</span>
+            </td>
             {horses.map((horse, index) => (
               <th key={horse.id} scope="col" className={`${columnClass(index)} font-semibold`}>
                 <Link
@@ -73,7 +75,7 @@ export function HorseComparison({ horses, ranges }: HorseComparisonProps) {
           <tr>
             <th
               scope="row"
-              className="px-4 py-3 text-left font-normal text-gray-600 dark:text-gray-300"
+              className="py-3 pr-2 pl-4 text-left font-normal break-words text-gray-600 dark:text-gray-300"
             >
               Favourite food
             </th>
@@ -89,7 +91,7 @@ export function HorseComparison({ horses, ranges }: HorseComparisonProps) {
             <tr key={label}>
               <th
                 scope="row"
-                className="px-4 py-3 text-left font-normal text-gray-600 dark:text-gray-300"
+                className="py-3 pr-2 pl-4 text-left font-normal break-words text-gray-600 dark:text-gray-300"
               >
                 {label}
               </th>
@@ -97,7 +99,7 @@ export function HorseComparison({ horses, ranges }: HorseComparisonProps) {
                 const value = valueOf(horse);
                 return (
                   <td key={horse.id} className={columnClass(index)}>
-                    <div className={`${valueClass(index)} tabular-nums`}>
+                    <div className={`${valueClass(index)} whitespace-nowrap tabular-nums`}>
                       {formatValue(value, unit)}
                     </div>
                     <div
