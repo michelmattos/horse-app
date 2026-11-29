@@ -1,14 +1,12 @@
+import type { Horse } from "../../services/horse/horse.server";
 import { formatValue } from "../../utils/format-value";
 
-const ANIMAL_TYPE_LABELS: Record<"horse" | "pony", string> = { horse: "Horse", pony: "Pony" };
+const ANIMAL_TYPE_LABELS: Record<NonNullable<Horse["type"]>, string> = {
+  horse: "Horse",
+  pony: "Pony",
+};
 
-export interface HorseDetailsProps {
-  type: "horse" | "pony" | null;
-  profile: {
-    favouriteFood: string | null;
-    physical: { height: number | null; weight: number | null } | null;
-  } | null;
-}
+export type HorseDetailsProps = Pick<Horse, "type" | "profile">;
 
 export function HorseDetails({ type, profile }: HorseDetailsProps) {
   const fields = [
