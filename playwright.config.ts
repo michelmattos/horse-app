@@ -33,7 +33,6 @@ export default defineConfig({
       gracefulShutdown: { signal: "SIGINT", timeout: 10_000 },
     },
     {
-      // Test the production build on CI, the dev server locally.
       command: process.env.CI
         ? "bun run build && bun run start"
         : `bunx react-router dev --port ${PORT} --strictPort`,

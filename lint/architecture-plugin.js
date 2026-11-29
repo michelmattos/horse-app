@@ -1,15 +1,8 @@
-// Oxlint JS plugin enforcing the feature-based architecture (see README):
-// - a file in `app/features/<name>/` may only import from its own feature,
-//   from `app/shared/` or from packages;
-// - a file in `app/shared/` may only import from `app/shared/` or packages;
-// - `app/features/` contains only feature folders, no loose files.
-// The app shell (`root.tsx`, `routes.ts`, ...) is not restricted.
 import fs from "node:fs";
 import path from "node:path";
 
 const GLOB_CHAR = /[*?{[]/;
 
-/** Resolves symlinks and path casing, even for paths that do not exist (yet). */
 function realpath(file) {
   const missing = [];
   let current = file;
@@ -27,7 +20,6 @@ function isInside(dir, file) {
   return !relative.startsWith("..") && !path.isAbsolute(relative);
 }
 
-/** Path aliases (e.g. `~/*`) from tsconfig `compilerOptions.paths`. */
 function readAliases(root) {
   const file = path.join(root, "tsconfig.json");
   let tsconfig;
@@ -49,7 +41,6 @@ function readAliases(root) {
 
 const projects = new Map();
 
-/** The project (nearest directory with a tsconfig.json) that `file` belongs to. */
 function projectOf(file) {
   const dir = path.dirname(file);
   if (projects.has(dir)) return projects.get(dir);
@@ -69,7 +60,6 @@ function projectOf(file) {
   return project;
 }
 
-/** Absolute path an app-local specifier points to, or undefined for packages. */
 function resolveSpecifier(specifier, importer, project) {
   const [request] = specifier.split("?");
   if (request.startsWith(".")) return realpath(path.resolve(path.dirname(importer), request));
@@ -86,13 +76,11 @@ function resolveSpecifier(specifier, importer, project) {
   return undefined;
 }
 
-/** Directory part of a specifier, up to (excluding) its first dynamic segment. */
 function staticDir(value) {
   const slash = value.lastIndexOf("/");
   return slash === -1 ? undefined : value.slice(0, slash + 1);
 }
 
-/** Statically known part of a module specifier node, or undefined. */
 function specifierOf(node) {
   if (node?.type === "Literal" && typeof node.value === "string") return node.value;
   if (node?.type === "TemplateLiteral") {
@@ -170,9 +158,7 @@ const featureBoundaries = {
       ExportNamedDeclaration: (node) => check(node.source),
       ExportAllDeclaration: (node) => check(node.source),
       ImportExpression: (node) => check(node.source),
-      // `import x = require("...")`
       TSExternalModuleReference: (node) => check(node.expression),
-      // `typeof import("...")`
       TSImportType: (node) => check(node.source ?? node.argument?.literal ?? node.argument),
       CallExpression(node) {
         const [first] = node.arguments;

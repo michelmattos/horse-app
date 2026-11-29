@@ -1,0 +1,5 @@
+interface:
+  display_name: "Create PR"
+  short_description: "Use when the user asks to create a PR"
+policy:
+  allow_implicit_invocation: true

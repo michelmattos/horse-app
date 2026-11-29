@@ -1,0 +1,5 @@
+interface:
+  display_name: "Babysit PR"
+  short_description: "Use when the user asks to babysit a PR"
+policy:
+  allow_implicit_invocation: true

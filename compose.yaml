@@ -1,5 +1,3 @@
-# Local dev / e2e:  bun run api:up        (starts only the backend API)
-# Full prod stack:  docker compose --profile prod up --build
 name: horse-app
 
 services:
