@@ -1,0 +1,39 @@
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { describe, expect, it } from "vitest";
+
+import { HorseList } from "./horse-list";
+
+const horses = [{ id: "1", name: "Artax" }];
+
+function renderPage(page: number, totalPages: number) {
+  render(
+    <MemoryRouter initialEntries={["/horses/"]}>
+      <HorseList horses={horses} page={page} totalPages={totalPages} />
+    </MemoryRouter>,
+  );
+}
+
+describe("HorseList", () => {
+  it("links to the adjacent pages", () => {
+    renderPage(2, 3);
+
+    expect(screen.getByText("Page 2 of 3")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Previous" })).toHaveAttribute(
+      "href",
+      "/horses/?page=1",
+    );
+    expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute("href", "/horses/?page=3");
+  });
+
+  it("does not link past the first or last page", () => {
+    renderPage(1, 2);
+    expect(screen.queryByRole("link", { name: "Previous" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Next" })).toBeInTheDocument();
+  });
+
+  it("omits pagination when everything fits on one page", () => {
+    renderPage(1, 1);
+    expect(screen.queryByRole("navigation", { name: "Pagination" })).not.toBeInTheDocument();
+  });
+});
