@@ -19,7 +19,7 @@ const HorseSchema = z.object({
 
 export type Horse = z.infer<typeof HorseSchema>;
 
-export async function getHorses(): Promise<Horse[]> {
+export async function getAllHorses(): Promise<Horse[]> {
   const response = await fetch(`${env.API_URL}/horse`);
   if (!response.ok) {
     throw new Response("Failed to load horses", { status: 502 });

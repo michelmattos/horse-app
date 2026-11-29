@@ -1,7 +1,7 @@
 import { redirect } from "react-router";
 import { z } from "zod";
 
-import { getHorses } from "./services/horse/horse.server";
+import { getAllHorses } from "./services/horse/horse.server";
 
 import type { Route } from "./+types/list-horses.route";
 import { HorseList } from "./ui/horse-list/horse-list";
@@ -22,7 +22,7 @@ export async function loader(args: Route.LoaderArgs) {
   const search = searchParamsSchema.safeParse(Object.fromEntries(url.searchParams));
   const requestedPage = search.success ? search.data.page : undefined;
 
-  const { items, page, totalPages } = paginate(await getHorses(), requestedPage ?? 1, PAGE_SIZE);
+  const { items, page, totalPages } = paginate(await getAllHorses(), requestedPage ?? 1, PAGE_SIZE);
 
   if (page !== requestedPage) {
     if (page === 1) url.searchParams.delete("page");
