@@ -1,0 +1,122 @@
+import { Link } from "react-router";
+
+import { formatValue } from "../../utils/format-value";
+import { barWidth, type StatRange } from "../../utils/stat-scale";
+
+interface ComparedHorse {
+  id: string;
+  name: string;
+  profile: {
+    favouriteFood: string | null;
+    physical: { height: number | null; weight: number | null } | null;
+  } | null;
+}
+
+export interface HorseComparisonProps {
+  horses: ComparedHorse[];
+  /** Range of each stat across all horses, so bar lengths are comparable between pages. */
+  ranges: { height: StatRange | null; weight: StatRange | null };
+}
+
+const BAR_COLORS = ["bg-blue-600 dark:bg-blue-400", "bg-orange-500 dark:bg-orange-400"];
+
+// The first horse's column mirrors the second's so their bars meet in the middle.
+function columnClass(index: number) {
+  return index === 0 ? "py-3 pr-px pl-2 text-right" : "py-3 pr-4 pl-px text-left";
+}
+
+function valueClass(index: number) {
+  return index === 0 ? "pr-3" : "pl-3";
+}
+
+export function HorseComparison({ horses, ranges }: HorseComparisonProps) {
+  const stats = [
+    {
+      label: "Height",
+      unit: "cm",
+      range: ranges.height,
+      valueOf: (horse: ComparedHorse) => horse.profile?.physical?.height,
+    },
+    {
+      label: "Weight",
+      unit: "kg",
+      range: ranges.weight,
+      valueOf: (horse: ComparedHorse) => horse.profile?.physical?.weight,
+    },
+  ];
+
+  return (
+    <div className="overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-700">
+      <table className="w-full table-fixed">
+        <colgroup>
+          <col className="w-1/4" />
+          <col />
+          <col />
+        </colgroup>
+        <thead className="border-b border-gray-200 dark:border-gray-700">
+          <tr>
+            <td aria-hidden="true" />
+            {horses.map((horse, index) => (
+              <th key={horse.id} scope="col" className={`${columnClass(index)} font-semibold`}>
+                <Link
+                  to={`/horses/${encodeURIComponent(horse.id)}`}
+                  className={`${valueClass(index)} block break-words text-blue-700 hover:underline dark:text-blue-500`}
+                >
+                  {formatValue(horse.name)}
+                </Link>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+          <tr>
+            <th
+              scope="row"
+              className="px-4 py-3 text-left font-normal text-gray-600 dark:text-gray-300"
+            >
+              Favourite food
+            </th>
+            {horses.map((horse, index) => (
+              <td key={horse.id} className={columnClass(index)}>
+                <div className={`${valueClass(index)} break-words`}>
+                  {formatValue(horse.profile?.favouriteFood)}
+                </div>
+              </td>
+            ))}
+          </tr>
+          {stats.map(({ label, unit, range, valueOf }) => (
+            <tr key={label}>
+              <th
+                scope="row"
+                className="px-4 py-3 text-left font-normal text-gray-600 dark:text-gray-300"
+              >
+                {label}
+              </th>
+              {horses.map((horse, index) => {
+                const value = valueOf(horse);
+                return (
+                  <td key={horse.id} className={columnClass(index)}>
+                    <div className={`${valueClass(index)} tabular-nums`}>
+                      {formatValue(value, unit)}
+                    </div>
+                    <div
+                      aria-hidden="true"
+                      className={`mt-2 flex h-2 overflow-hidden bg-gray-100 dark:bg-gray-800 ${index === 0 ? "justify-end rounded-l-full" : "rounded-r-full"}`}
+                    >
+                      {value != null && range && (
+                        <div
+                          className={`h-full ${BAR_COLORS[index]}`}
+                          style={{ width: `${barWidth(value, range)}%` }}
+                        />
+                      )}
+                    </div>
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
