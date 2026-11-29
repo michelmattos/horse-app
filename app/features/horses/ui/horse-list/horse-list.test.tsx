@@ -17,6 +17,11 @@ function renderPage(page: number, totalPages: number) {
 }
 
 describe("HorseList", () => {
+  it("links each horse to its page", () => {
+    renderPage(1, 1);
+    expect(screen.getByRole("link", { name: "Artax" })).toHaveAttribute("href", "/horses/1");
+  });
+
   it("links to the adjacent pages", () => {
     renderPage(2, 3);
 

@@ -1,5 +1,7 @@
 import { Link } from "react-router";
 
+import { formatValue } from "../../utils/format-value";
+
 export interface HorseListProps {
   horses: { id: string; name: string }[];
   page: number;
@@ -15,8 +17,13 @@ export function HorseList({ horses, page, totalPages }: HorseListProps) {
     <div className="space-y-6">
       <ul className="divide-y divide-gray-200 rounded-2xl border border-gray-200 dark:divide-gray-700 dark:border-gray-700">
         {horses.map((horse) => (
-          <li key={horse.id} className="px-4 py-3">
-            {horse.name}
+          <li key={horse.id}>
+            <Link
+              to={`/horses/${encodeURIComponent(horse.id)}`}
+              className="block px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800"
+            >
+              {formatValue(horse.name)}
+            </Link>
           </li>
         ))}
       </ul>
