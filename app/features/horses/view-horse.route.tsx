@@ -4,9 +4,10 @@ import { getHorse } from "./services/horse/horse.server";
 
 import type { Route } from "./+types/view-horse.route";
 import { HorseDetails } from "./ui/horse-details/horse-details";
+import { formatValue } from "./utils/format-value";
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  return [{ title: loaderData?.horse.name ?? "Horse" }];
+  return [{ title: loaderData ? formatValue(loaderData.horse.name) : "Horse" }];
 }
 
 export async function loader({ params }: Route.LoaderArgs) {
@@ -21,7 +22,7 @@ export default function ViewHorse({ loaderData }: Route.ComponentProps) {
       <Link to="/horses" className="text-blue-700 hover:underline dark:text-blue-500">
         Back to horses
       </Link>
-      <h1 className="text-2xl font-semibold">{horse.name}</h1>
+      <h1 className="text-2xl font-semibold">{formatValue(horse.name)}</h1>
       <HorseDetails profile={horse.profile} />
     </main>
   );

@@ -21,12 +21,13 @@ describe("getHorses", () => {
 });
 
 describe("getHorse", () => {
-  it("accepts a horse created without profile data", async () => {
-    const horse = {
-      id: "1",
-      name: "Artax",
-      profile: { favouriteFood: null, physical: { height: 150, weight: null } },
-    };
+  // The shapes the backend returns for horses created with partial profiles.
+  it.each([
+    null,
+    { favouriteFood: null, physical: null },
+    { favouriteFood: null, physical: { height: null, weight: null } },
+  ])("accepts a horse with profile %j", async (profile) => {
+    const horse = { id: "1", name: "Artax", profile };
     vi.stubGlobal("fetch", async () => Response.json(horse));
 
     await expect(getHorse("1")).resolves.toEqual(horse);

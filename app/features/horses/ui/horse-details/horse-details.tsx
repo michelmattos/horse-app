@@ -1,3 +1,5 @@
+import { formatValue } from "../../utils/format-value";
+
 export interface HorseDetailsProps {
   profile: {
     favouriteFood: string | null;
@@ -22,9 +24,4 @@ export function HorseDetails({ profile }: HorseDetailsProps) {
       ))}
     </dl>
   );
-}
-
-function formatValue(value: string | number | null | undefined): string {
-  const text = value == null ? "" : String(value).trim();
-  return text === "" ? "-" : text;
 }

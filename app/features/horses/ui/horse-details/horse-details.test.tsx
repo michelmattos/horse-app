@@ -10,7 +10,9 @@ function valueOf(label: string) {
 describe("HorseDetails", () => {
   it("shows each field's value, or '-' when it has none", () => {
     render(
-      <HorseDetails profile={{ favouriteFood: "", physical: { height: 198.99, weight: null } }} />,
+      <HorseDetails
+        profile={{ favouriteFood: null, physical: { height: 198.99, weight: null } }}
+      />,
     );
 
     expect(valueOf("Favourite food")).toHaveTextContent(/^-$/);
