@@ -1,0 +1,5 @@
+interface:
+  display_name: "Multi-Review"
+  short_description: "Use when the user asks for a multi-review"
+policy:
+  allow_implicit_invocation: true
