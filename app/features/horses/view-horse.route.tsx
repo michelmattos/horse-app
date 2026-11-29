@@ -19,7 +19,7 @@ export default function ViewHorse({ loaderData }: Route.ComponentProps) {
 
   return (
     <main className="container mx-auto max-w-xl space-y-6 px-4 pt-16 pb-4">
-      <Link to="/horses" className="text-blue-700 hover:underline dark:text-blue-500">
+      <Link to="/horses" className="inline-block text-blue-700 hover:underline dark:text-blue-500">
         Back to horses
       </Link>
       <h1 className="text-2xl font-semibold">{formatValue(horse.name)}</h1>
