@@ -1,0 +1,27 @@
+# Local dev / e2e:  bun run api:up        (starts only the backend API)
+# Full prod stack:  docker compose --profile prod up --build
+name: horse-app
+
+services:
+  api:
+    image: docker.io/firstaml/horse-test:latest
+    ports:
+      - "3016:3016"
+    healthcheck:
+      # The image ships no curl/wget, so probe the port with bash's /dev/tcp.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/3016"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+      start_period: 5s
+
+  app:
+    profiles: [prod]
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      API_URL: http://api:3016
+    depends_on:
+      api:
+        condition: service_healthy

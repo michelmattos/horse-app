@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3000;
 const baseURL = `http://localhost:${PORT}`;
+const API_URL = "http://localhost:3016";
 
 export default defineConfig({
   testDir: "e2e",
@@ -21,13 +22,24 @@ export default defineConfig({
     { name: "firefox", use: { ...devices["Desktop Firefox"] } },
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
   ],
-  webServer: {
-    // Test the production build on CI, the dev server locally.
-    command: process.env.CI
-      ? "bun run build && bun run start"
-      : `bun run dev --port ${PORT} --strictPort`,
-    url: baseURL,
-    env: { PORT: String(PORT) },
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: [
+    {
+      // Backend API (see compose.yaml). Runs in the foreground so Playwright
+      // owns its lifecycle; SIGINT makes compose stop the container on exit.
+      command: "docker compose up api",
+      url: `${API_URL}/horse`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+      gracefulShutdown: { signal: "SIGINT", timeout: 10_000 },
+    },
+    {
+      // Test the production build on CI, the dev server locally.
+      command: process.env.CI
+        ? "bun run build && bun run start"
+        : `bunx react-router dev --port ${PORT} --strictPort`,
+      url: baseURL,
+      env: { PORT: String(PORT), API_URL },
+      reuseExistingServer: !process.env.CI,
+    },
+  ],
 });
