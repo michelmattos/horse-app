@@ -26,10 +26,14 @@ describe("HorseList", () => {
     expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute("href", "/horses/?page=3");
   });
 
-  it("does not link past the first or last page", () => {
+  it("does not link before the first page", () => {
     renderPage(1, 2);
     expect(screen.queryByRole("link", { name: "Previous" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Next" })).toBeInTheDocument();
+  });
+
+  it("does not link past the last page", () => {
+    renderPage(2, 2);
+    expect(screen.queryByRole("link", { name: "Next" })).not.toBeInTheDocument();
   });
 
   it("omits pagination when everything fits on one page", () => {

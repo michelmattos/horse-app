@@ -12,8 +12,10 @@ export function meta(_args: Route.MetaArgs) {
   return [{ title: "Horses" }];
 }
 
-export async function loader({ request }: Route.LoaderArgs) {
-  const url = new URL(request.url);
+export async function loader(args: Route.LoaderArgs) {
+  // Copy the normalized `url`: `request.url` is `/horses/_.data?...` on client
+  // navigations, and redirecting there would 404.
+  const url = new URL(args.url);
   const requested = url.searchParams.get("page");
   const requestedPage = requested === null ? 1 : parsePage(requested);
 
