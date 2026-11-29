@@ -4,4 +4,5 @@ export default [
   index("features/horses/index-redirect.route.tsx"),
   route("horses", "features/horses/list-horses.route.tsx"),
   route("horses/:id", "features/horses/view-horse.route.tsx"),
+  route("horses/:id/edit", "features/horses/edit-horse.route.tsx"),
 ] satisfies RouteConfig;

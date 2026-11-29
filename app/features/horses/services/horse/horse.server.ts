@@ -49,6 +49,53 @@ export async function getHorse(id: string): Promise<Horse> {
   return parseResponse(HorseSchema, response, "GET /horse/{id}", "Failed to load horse");
 }
 
+export interface HorseUpdate {
+  name: string;
+  favouriteFood?: string;
+  height?: number;
+  weight?: number;
+}
+
+export type UpdateHorseResult = { ok: true } | { ok: false; error: string };
+
+const SAVE_FAILED = "Could not save the horse. Please try again.";
+
+export async function updateHorse(id: string, update: HorseUpdate): Promise<UpdateHorseResult> {
+  let response: Response;
+  try {
+    response = await fetch(`${env.API_URL}/horse/${encodeURIComponent(id)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      // PUT replaces the whole horse, so cleared fields must be sent as null.
+      body: JSON.stringify({
+        name: update.name,
+        profile: {
+          favouriteFood: update.favouriteFood || null,
+          physical: { height: update.height ?? null, weight: update.weight ?? null },
+        },
+      }),
+    });
+  } catch (error) {
+    console.error("PUT /horse/{id} failed:", error);
+    return { ok: false, error: SAVE_FAILED };
+  }
+
+  if (response.status === 404) {
+    throw new Response("Horse not found", { status: 404 });
+  }
+  if (!response.ok) {
+    const body = await response.text();
+    console.error(`PUT /horse/{id} answered ${response.status}: ${body}`);
+    // The backend explains its own validation rules (e.g. "Must provide a
+    // name") as plain text; anything else isn't meant for users.
+    const isMessage =
+      response.status === 400 && response.headers.get("Content-Type")?.startsWith("text/plain");
+    return { ok: false, error: isMessage && body ? body : SAVE_FAILED };
+  }
+
+  return { ok: true };
+}
+
 async function parseResponse<T extends z.ZodType>(
   schema: T,
   response: Response,

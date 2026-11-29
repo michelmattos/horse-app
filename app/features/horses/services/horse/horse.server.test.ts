@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.hoisted(() => vi.stubEnv("API_URL", "http://api.test"));
 
-import { getHorse, getAllHorses } from "./horse.server";
+import { getHorse, getAllHorses, updateHorse } from "./horse.server";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -48,5 +48,31 @@ describe("getHorse", () => {
     vi.stubGlobal("fetch", async () => new Response(null, { status }));
 
     await expect(getHorse("unknown")).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe("updateHorse", () => {
+  it.each([
+    ["the backend fails", async () => new Response("boom", { status: 500 })],
+    ["the backend is unreachable", async () => Promise.reject(new TypeError("fetch failed"))],
+    [
+      "the backend rejects the request body",
+      async () =>
+        Response.json({ title: "One or more validation errors occurred." }, { status: 400 }),
+    ],
+  ])("returns a generic error when %s", async (_case, answer) => {
+    vi.stubGlobal("fetch", answer);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    await expect(updateHorse("1", { name: "Artax" })).resolves.toEqual({
+      ok: false,
+      error: "Could not save the horse. Please try again.",
+    });
+  });
+
+  it("responds 404 when the horse no longer exists", async () => {
+    vi.stubGlobal("fetch", async () => new Response(null, { status: 404 }));
+
+    await expect(updateHorse("1", { name: "Artax" })).rejects.toMatchObject({ status: 404 });
   });
 });
