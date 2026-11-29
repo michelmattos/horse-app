@@ -1,0 +1,45 @@
+import { render, screen } from "@testing-library/react";
+import { createRoutesStub } from "react-router";
+import { describe, expect, it } from "vitest";
+
+import { HorseList } from "./horse-list";
+
+const horses = [{ id: "1", name: "Artax" }];
+
+function renderPage(page: number, totalPages: number) {
+  const Stub = createRoutesStub([
+    {
+      path: "/horses",
+      Component: () => <HorseList horses={horses} page={page} totalPages={totalPages} />,
+    },
+  ]);
+  render(<Stub initialEntries={["/horses"]} />);
+}
+
+describe("HorseList", () => {
+  it("links to the adjacent pages", () => {
+    renderPage(2, 3);
+
+    expect(screen.getByText("Page 2 of 3")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Previous" })).toHaveAttribute(
+      "href",
+      "/horses?page=1",
+    );
+    expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute("href", "/horses?page=3");
+  });
+
+  it("does not link before the first page", () => {
+    renderPage(1, 2);
+    expect(screen.queryByRole("link", { name: "Previous" })).not.toBeInTheDocument();
+  });
+
+  it("does not link past the last page", () => {
+    renderPage(2, 2);
+    expect(screen.queryByRole("link", { name: "Next" })).not.toBeInTheDocument();
+  });
+
+  it("omits pagination when everything fits on one page", () => {
+    renderPage(1, 1);
+    expect(screen.queryByRole("navigation", { name: "Pagination" })).not.toBeInTheDocument();
+  });
+});
