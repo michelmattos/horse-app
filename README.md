@@ -26,10 +26,30 @@ npm install
 
 ### Development
 
-Start the development server with HMR:
+Start the development server with HMR (this also starts the backend API container):
 
 ```bash
-npm run dev
+bun run dev
+```
+
+### Backend API
+
+The backend API (`firstaml/horse-test`) runs in a container defined in `compose.yaml`
+and listens on `http://localhost:3016`. Server code reads its URL from `API_URL`
+(see `app/config.server.ts`).
+
+```bash
+bun run api:up    # start the API and wait until it is healthy
+bun run api:down  # stop it
+```
+
+`bun run test:e2e` starts and stops the API automatically. Podman users can install
+`podman-docker` to provide the `docker` command.
+
+To run the full production stack (frontend image + API):
+
+```bash
+docker compose --profile prod up --build
 ```
 
 Your application will be available at `http://localhost:5173`.

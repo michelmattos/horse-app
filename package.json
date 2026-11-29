@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "react-router build",
-    "dev": "react-router dev",
+    "dev": "bun run api:up && react-router dev",
     "start": "react-router-serve ./build/server/index.js",
     "typecheck": "react-router typegen && tsc",
     "fmt": "oxfmt",
@@ -13,7 +13,9 @@
     "lint:fix": "oxlint --fix",
     "test": "vitest",
     "test:run": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "api:up": "docker compose up --detach --wait api",
+    "api:down": "docker compose down"
   },
   "dependencies": {
     "@react-router/node": "^8.5.3",
