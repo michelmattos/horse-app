@@ -21,7 +21,6 @@ describe("getAllHorses", () => {
 });
 
 describe("getHorse", () => {
-  // The shapes the backend returns for horses created with partial profiles.
   it.each([
     null,
     { favouriteFood: null, physical: null },

@@ -36,7 +36,6 @@ new RuleTester().run("feature-boundaries", plugin.rules["feature-boundaries"], {
     { filename: inFeatureA, code: 'import { useState } from "react";' },
     { filename: inFeatureA, code: "const pages = import.meta.glob('../../**/*.route.tsx');" },
     { filename: inShared, code: 'import { x } from "../../utils/format";' },
-    // The app shell may wire features together.
     { filename: file("app/root.tsx"), code: 'import { x } from "~/features/b/x";' },
   ],
   invalid: [
