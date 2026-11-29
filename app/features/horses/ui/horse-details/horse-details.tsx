@@ -1,14 +1,16 @@
+import type { Horse } from "../../services/horse/horse.server";
 import { formatValue } from "../../utils/format-value";
 
-export interface HorseDetailsProps {
-  profile: {
-    favouriteFood: string | null;
-    physical: { height: number | null; weight: number | null } | null;
-  } | null;
-}
+const ANIMAL_TYPE_LABELS: Record<NonNullable<Horse["type"]>, string> = {
+  horse: "Horse",
+  pony: "Pony",
+};
 
-export function HorseDetails({ profile }: HorseDetailsProps) {
+export type HorseDetailsProps = Pick<Horse, "type" | "profile">;
+
+export function HorseDetails({ type, profile }: HorseDetailsProps) {
   const fields = [
+    { label: "Type", value: type && ANIMAL_TYPE_LABELS[type] },
     { label: "Favourite food", value: profile?.favouriteFood },
     // The backend doesn't state units; its values fit centimetres and kilograms.
     { label: "Height", value: profile?.physical?.height, unit: "cm" },

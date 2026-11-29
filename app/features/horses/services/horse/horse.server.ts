@@ -2,22 +2,32 @@ import { z } from "zod";
 
 import { env } from "~/shared/utils/env.server";
 
+const HORSE_MIN_WEIGHT_KG = 400;
+
 // The backend only requires `name`: it stores and returns `null` for any
 // profile field a horse was created without.
-const HorseSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  profile: z
-    .object({
-      favouriteFood: z.string().nullable(),
-      physical: z
-        .object({ height: z.number().nullable(), weight: z.number().nullable() })
-        .nullable(),
-    })
-    .nullable(),
-});
+const HorseSchema = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    profile: z
+      .object({
+        favouriteFood: z.string().nullable(),
+        physical: z
+          .object({ height: z.number().nullable(), weight: z.number().nullable() })
+          .nullable(),
+      })
+      .nullable(),
+  })
+  // `type` isn't part of the backend contract: strip it before sending a horse back.
+  .transform((horse) => ({ ...horse, type: animalType(horse.profile?.physical?.weight) }));
 
 export type Horse = z.infer<typeof HorseSchema>;
+
+function animalType(weight: number | null | undefined): "horse" | "pony" | null {
+  if (weight == null) return null;
+  return weight >= HORSE_MIN_WEIGHT_KG ? "horse" : "pony";
+}
 
 export async function getAllHorses(): Promise<Horse[]> {
   const response = await fetch(`${env.API_URL}/horse`);

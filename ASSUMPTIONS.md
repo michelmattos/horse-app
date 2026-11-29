@@ -8,6 +8,7 @@
 - **Data-agnostic E2E assertions:** Because backend data is outside our control and will change once CRUD operations exist, `list-horses.e2e.ts` asserts that 1–10 list items render rather than matching specific horse names—trading exact content verification in E2E for test resilience until create/edit/delete flows are added.
 - **Explicit `.env` configuration over hard-coded defaults:** Replaced an app-root `config.server.ts` with a hard-coded `localhost:3016` fallback with `.env` / `.env.example` and a fail-fast `app/shared/utils/env.server.ts` reader—requiring a local `.env` copy in exchange for explicit configuration.
 - **Assumed units for height and weight:** The backend doesn't state units for `height` and `weight`, so the view-horse page assumes centimetres and kilograms, because values like `198.99` only make sense as cm. If the backend means other units, the labels will be wrong until the contract documents them.
+- **No type without a recorded weight:** A horse's type (`horse` at 400 kg or more, `pony` below) is derived from its weight, so a horse created without one has no type and the view-horse page shows `-`. This avoids guessing a default type, at the cost of leaving the type unknown until a weight is recorded.
 
 ## Overrides & Corrections to AI-Generated Solutions
 
