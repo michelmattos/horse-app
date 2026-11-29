@@ -2,13 +2,19 @@ import { z } from "zod";
 
 import { env } from "~/shared/utils/env.server";
 
+// The backend only requires `name`: it stores and returns `null` for any
+// profile field a horse was created without.
 const HorseSchema = z.object({
   id: z.string(),
   name: z.string(),
-  profile: z.object({
-    favouriteFood: z.string(),
-    physical: z.object({ height: z.number(), weight: z.number() }),
-  }),
+  profile: z
+    .object({
+      favouriteFood: z.string().nullable(),
+      physical: z
+        .object({ height: z.number().nullable(), weight: z.number().nullable() })
+        .nullable(),
+    })
+    .nullable(),
 });
 
 export type Horse = z.infer<typeof HorseSchema>;
@@ -18,11 +24,31 @@ export async function getHorses(): Promise<Horse[]> {
   if (!response.ok) {
     throw new Response("Failed to load horses", { status: 502 });
   }
+  return parseResponse(z.array(HorseSchema), response, "GET /horse", "Failed to load horses");
+}
 
-  const result = z.array(HorseSchema).safeParse(await response.json());
+export async function getHorse(id: string): Promise<Horse> {
+  const response = await fetch(`${env.API_URL}/horse/${encodeURIComponent(id)}`);
+  // The backend answers 400 for ids that aren't GUIDs and 404 for unknown ones.
+  if (response.status === 400 || response.status === 404) {
+    throw new Response("Horse not found", { status: 404 });
+  }
+  if (!response.ok) {
+    throw new Response("Failed to load horse", { status: 502 });
+  }
+  return parseResponse(HorseSchema, response, "GET /horse/{id}", "Failed to load horse");
+}
+
+async function parseResponse<T extends z.ZodType>(
+  schema: T,
+  response: Response,
+  endpoint: string,
+  failureMessage: string,
+): Promise<z.infer<T>> {
+  const result = schema.safeParse(await response.json());
   if (!result.success) {
-    console.error(`GET /horse returned an invalid response:\n${z.prettifyError(result.error)}`);
-    throw new Response("Failed to load horses", { status: 500 });
+    console.error(`${endpoint} returned an invalid response:\n${z.prettifyError(result.error)}`);
+    throw new Response(failureMessage, { status: 500 });
   }
   return result.data;
 }
