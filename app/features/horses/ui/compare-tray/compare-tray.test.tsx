@@ -9,14 +9,20 @@ import { CompareTray } from "./compare-tray";
 const artax = { id: "1", name: "Artax" };
 const epona = { id: "2", name: "Epona" };
 
-function renderTray(initial: { id: string; name: string }[]) {
+// `listed` stands in for the horse list's checkboxes on the current page.
+function renderTray(initial: { id: string; name: string }[], listed: typeof initial = []) {
   function Tray() {
     const [selected, setSelected] = useState(initial);
     return (
-      <CompareTray
-        selected={selected}
-        onRemove={(id) => setSelected((current) => current.filter((horse) => horse.id !== id))}
-      />
+      <>
+        {listed.map((horse) => (
+          <input key={horse.id} type="checkbox" value={horse.id} aria-label={horse.name} />
+        ))}
+        <CompareTray
+          selected={selected}
+          onRemove={(id) => setSelected((current) => current.filter((horse) => horse.id !== id))}
+        />
+      </>
     );
   }
   const Stub = createRoutesStub([{ path: "/horses", Component: Tray }]);
@@ -49,5 +55,13 @@ describe("CompareTray", () => {
     await userEvent.click(screen.getByRole("button", { name: "Remove Artax" }));
 
     expect(screen.getByRole("button", { name: "Remove Epona" })).toHaveFocus();
+  });
+
+  it("moves focus to the list after removing a horse from another page", async () => {
+    renderTray([artax], [epona]);
+
+    await userEvent.click(screen.getByRole("button", { name: "Remove Artax" }));
+
+    expect(screen.getByRole("checkbox", { name: "Epona" })).toHaveFocus();
   });
 });

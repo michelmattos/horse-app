@@ -18,12 +18,14 @@ export function CompareTray({ selected, onRemove }: CompareTrayProps) {
   if (selected.length === 0) return null;
 
   // The focused button unmounts, so hand focus to the other pick's button, or
-  // to the horse's checkbox once the tray is gone.
+  // once the tray is gone, to the horse's checkbox (or the first one when the
+  // horse is on another page).
   function remove(id: string) {
     flushSync(() => onRemove(id));
     const next =
       trayRef.current?.querySelector<HTMLElement>("li button") ??
-      document.querySelector<HTMLElement>(`input[type="checkbox"][value="${CSS.escape(id)}"]`);
+      document.querySelector<HTMLElement>(`input[type="checkbox"][value="${CSS.escape(id)}"]`) ??
+      document.querySelector<HTMLElement>('input[type="checkbox"]');
     next?.focus();
   }
 

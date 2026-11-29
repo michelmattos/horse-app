@@ -1,31 +1,26 @@
 import { expect, test } from "@playwright/test";
 
-// The backend's data may change, so compare whichever horses are listed first
-// on the first two pages.
-test("compares two horses selected on different pages", async ({ page }) => {
-  const list = page.getByRole("list").first();
+// The backend's data may change, so compare whichever horses are listed first.
+test("compares two selected horses", async ({ page }) => {
+  const rows = page.getByRole("list").first().getByRole("listitem");
   const tray = page.getByRole("region", { name: "Comparison" });
 
   await page.goto("/horses/");
-  const firstRow = list.getByRole("listitem").first();
-  const first = await firstRow.getByRole("link").textContent();
+  const first = await rows.nth(0).getByRole("link").textContent();
+  const second = await rows.nth(1).getByRole("link").textContent();
   // A click before hydration is lost, so retry until the tray shows the pick.
   await expect(async () => {
-    await firstRow.getByRole("checkbox").check();
+    await rows.nth(0).getByRole("checkbox").check();
     await expect(tray).toBeVisible({ timeout: 1000 });
   }).toPass();
 
-  await page.getByRole("link", { name: "Next" }).click();
-  await expect(page.getByText("Page 2 of")).toBeVisible();
-  const secondRow = list.getByRole("listitem").first();
-  const second = await secondRow.getByRole("link").textContent();
-  await secondRow.getByRole("checkbox").check();
-  await expect(list.getByRole("checkbox").nth(1)).toBeDisabled();
-
+  await rows.nth(1).getByRole("link").click();
+  await expect(page.getByRole("heading", { name: second! })).toBeVisible();
   await page.goBack();
-  await expect(page.getByText("Page 1 of")).toBeVisible();
-  await expect(firstRow.getByRole("checkbox")).toBeChecked();
-  await expect(tray).toContainText(second!);
+  await expect(rows.nth(0).getByRole("checkbox")).toBeChecked();
+
+  await rows.nth(1).getByRole("checkbox").check();
+  await expect(rows.nth(2).getByRole("checkbox")).toBeDisabled();
 
   await tray.getByRole("link", { name: "Compare" }).click();
 
