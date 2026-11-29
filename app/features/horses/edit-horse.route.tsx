@@ -24,7 +24,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 
   const result = await updateHorse(params.id, submission.value);
   if (!result.ok) {
-    return data(submission.reply({ formErrors: [result.error] }), { status: 400 });
+    return data(submission.reply({ formErrors: [result.error] }), { status: result.status });
   }
 
   throw redirect(`/horses/${encodeURIComponent(params.id)}`);
@@ -32,9 +32,13 @@ export async function action({ request, params }: Route.ActionArgs) {
 
 export default function EditHorse({ loaderData, actionData }: Route.ComponentProps) {
   const { horse } = loaderData;
-  const isSaving = useNavigation().state === "submitting";
+  // Also covers loading the redirect target, so Save can't send a second PUT.
+  const isSaving = useNavigation().formData !== undefined;
 
   const [form, fields] = useForm({
+    // Conform keeps uncontrolled inputs when the id stays the same, so going
+    // from one horse's edit page to another's would keep the first's values.
+    id: `edit-horse-${horse.id}`,
     lastResult: actionData,
     defaultValue: {
       name: horse.name,
@@ -67,11 +71,11 @@ export default function EditHorse({ loaderData, actionData }: Route.ComponentPro
             {form.errors.join(" ")}
           </div>
         )}
-        <TextField label="Name" field={fields.name} type="text" />
-        <TextField label="Favourite food" field={fields.favouriteFood} type="text" />
+        <TextField label="Name" field={fields.name} />
+        <TextField label="Favourite food" field={fields.favouriteFood} />
         {/* The backend doesn't state units; its values fit centimetres and kilograms. */}
-        <TextField label="Height (cm)" field={fields.height} type="number" />
-        <TextField label="Weight (kg)" field={fields.weight} type="number" />
+        <TextField label="Height (cm)" field={fields.height} inputMode="decimal" />
+        <TextField label="Weight (kg)" field={fields.weight} inputMode="decimal" />
         <button
           type="submit"
           disabled={isSaving}
@@ -87,12 +91,14 @@ export default function EditHorse({ loaderData, actionData }: Route.ComponentPro
 interface TextFieldProps {
   label: string;
   field: FieldMetadata<string | number | undefined>;
-  type: "text" | "number";
+  // Numbers use text inputs: a number input submits unparsable text such as
+  // "180cm" as "", which would silently clear the saved value.
+  inputMode?: "decimal";
 }
 
-function TextField({ label, field, type }: TextFieldProps) {
+function TextField({ label, field, inputMode }: TextFieldProps) {
   // React warns when `key` is spread into JSX, so pass it separately.
-  const { key, ...inputProps } = getInputProps(field, { type });
+  const { key, ...inputProps } = getInputProps(field, { type: "text" });
 
   return (
     <div className="space-y-1">
@@ -102,8 +108,7 @@ function TextField({ label, field, type }: TextFieldProps) {
       <input
         key={key}
         {...inputProps}
-        // Without `step="any"`, browsers flag decimals like 198.99 as invalid.
-        step={type === "number" ? "any" : undefined}
+        inputMode={inputMode}
         className="block w-full rounded-lg border border-gray-300 px-3 py-2 aria-invalid:border-red-600 dark:border-gray-600 dark:bg-gray-900 dark:aria-invalid:border-red-500"
       />
       {field.errors && (

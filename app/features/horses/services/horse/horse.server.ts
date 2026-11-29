@@ -56,7 +56,7 @@ export interface HorseUpdate {
   weight?: number;
 }
 
-export type UpdateHorseResult = { ok: true } | { ok: false; error: string };
+export type UpdateHorseResult = { ok: true } | { ok: false; error: string; status: 400 | 502 };
 
 const SAVE_FAILED = "Could not save the horse. Please try again.";
 
@@ -77,20 +77,22 @@ export async function updateHorse(id: string, update: HorseUpdate): Promise<Upda
     });
   } catch (error) {
     console.error("PUT /horse/{id} failed:", error);
-    return { ok: false, error: SAVE_FAILED };
+    return { ok: false, error: SAVE_FAILED, status: 502 };
   }
 
   if (response.status === 404) {
     throw new Response("Horse not found", { status: 404 });
   }
   if (!response.ok) {
-    const body = await response.text();
+    const body = await response.text().catch(() => "");
     console.error(`PUT /horse/{id} answered ${response.status}: ${body}`);
     // The backend explains its own validation rules (e.g. "Must provide a
     // name") as plain text; anything else isn't meant for users.
     const isMessage =
       response.status === 400 && response.headers.get("Content-Type")?.startsWith("text/plain");
-    return { ok: false, error: isMessage && body ? body : SAVE_FAILED };
+    return isMessage && body
+      ? { ok: false, error: body, status: 400 }
+      : { ok: false, error: SAVE_FAILED, status: 502 };
   }
 
   return { ok: true };

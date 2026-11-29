@@ -67,6 +67,7 @@ describe("updateHorse", () => {
     await expect(updateHorse("1", { name: "Artax" })).resolves.toEqual({
       ok: false,
       error: "Could not save the horse. Please try again.",
+      status: 502,
     });
   });
 

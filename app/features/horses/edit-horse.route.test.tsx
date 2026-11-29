@@ -43,20 +43,27 @@ afterEach(() => {
 });
 
 describe("EditHorse", () => {
-  it("shows validation errors without calling the API", async () => {
+  it("shows validation errors as fields are left and blocks saving", async () => {
     const puts = stubApi();
     const user = userEvent.setup();
     renderEditPage();
 
     await user.clear(await screen.findByLabelText("Name"));
+    await user.clear(screen.getByLabelText("Height (cm)"));
+    await user.type(screen.getByLabelText("Height (cm)"), "180cm");
     await user.clear(screen.getByLabelText("Weight (kg)"));
     await user.type(screen.getByLabelText("Weight (kg)"), "-5");
     await user.tab();
-    await user.click(screen.getByRole("button", { name: "Save" }));
 
-    expect(await screen.findByText("Name is required")).toBeInTheDocument();
-    expect(screen.getByText("Weight must be greater than 0")).toBeInTheDocument();
     expect(screen.getByLabelText("Name")).toHaveAccessibleDescription("Name is required");
+    expect(screen.getByLabelText("Height (cm)")).toHaveAccessibleDescription(
+      "Height must be a number",
+    );
+    expect(screen.getByLabelText("Weight (kg)")).toHaveAccessibleDescription(
+      "Weight must be greater than 0",
+    );
+
+    await user.click(screen.getByRole("button", { name: "Save" }));
     expect(puts).toEqual([]);
   });
 
