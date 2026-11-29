@@ -32,11 +32,16 @@ describe("getHorse", () => {
     await expect(getHorse("1")).resolves.toEqual({ ...horse, type: null });
   });
 
-  it("derives the horse's type from its weight", async () => {
-    const pony = { favouriteFood: null, physical: { height: 120, weight: 250 } };
-    vi.stubGlobal("fetch", async () => Response.json({ id: "1", name: "Pebble", profile: pony }));
+  it.each([
+    [0, "pony"],
+    [399.99, "pony"],
+    [400, "horse"],
+    [500.23, "horse"],
+  ])("classifies a %j kg horse as a %s", async (weight, type) => {
+    const profile = { favouriteFood: null, physical: { height: null, weight } };
+    vi.stubGlobal("fetch", async () => Response.json({ id: "1", name: "Artax", profile }));
 
-    await expect(getHorse("1")).resolves.toMatchObject({ type: "pony" });
+    await expect(getHorse("1")).resolves.toMatchObject({ type });
   });
 
   it.each([400, 404])("responds 404 when the backend answers %i", async (status) => {

@@ -1,10 +1,9 @@
-import type { AnimalType } from "../../utils/animal-type";
 import { formatValue } from "../../utils/format-value";
 
-const ANIMAL_TYPE_LABELS: Record<AnimalType, string> = { horse: "Horse", pony: "Pony" };
+const ANIMAL_TYPE_LABELS: Record<"horse" | "pony", string> = { horse: "Horse", pony: "Pony" };
 
 export interface HorseDetailsProps {
-  type: AnimalType | null;
+  type: "horse" | "pony" | null;
   profile: {
     favouriteFood: string | null;
     physical: { height: number | null; weight: number | null } | null;
