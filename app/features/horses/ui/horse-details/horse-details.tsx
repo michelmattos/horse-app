@@ -1,4 +1,7 @@
+import { type AnimalType, getAnimalType } from "../../utils/animal-type";
 import { formatValue } from "../../utils/format-value";
+
+const ANIMAL_TYPE_LABELS: Record<AnimalType, string> = { horse: "Horse", pony: "Pony" };
 
 export interface HorseDetailsProps {
   profile: {
@@ -8,7 +11,9 @@ export interface HorseDetailsProps {
 }
 
 export function HorseDetails({ profile }: HorseDetailsProps) {
+  const type = getAnimalType(profile?.physical?.weight);
   const fields = [
+    { label: "Type", value: type && ANIMAL_TYPE_LABELS[type] },
     { label: "Favourite food", value: profile?.favouriteFood },
     // The backend doesn't state units; its values fit centimetres and kilograms.
     { label: "Height", value: profile?.physical?.height, unit: "cm" },
