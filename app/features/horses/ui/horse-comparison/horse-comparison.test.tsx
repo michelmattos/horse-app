@@ -8,9 +8,10 @@ const horses: HorseComparisonProps["horses"] = [
   {
     id: "1",
     name: "Artax",
+    type: "horse",
     profile: { favouriteFood: "Carrots", physical: { height: 198.99, weight: null } },
   },
-  { id: "2", name: "Epona", profile: null },
+  { id: "2", name: "Epona", type: null, profile: null },
 ];
 
 function cellsOf(rowHeader: string) {
@@ -37,6 +38,7 @@ describe("HorseComparison", () => {
       "Artax",
       "Epona",
     ]);
+    expect(cellsOf("Type")).toEqual(["Horse", "-"]);
     expect(cellsOf("Favourite food")).toEqual(["Carrots", "-"]);
     expect(cellsOf("Height")).toEqual(["198.99 cm", "-"]);
     expect(cellsOf("Weight")).toEqual(["-", "-"]);

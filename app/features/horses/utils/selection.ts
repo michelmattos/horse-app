@@ -1,12 +1,11 @@
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
 
+import type { Horse } from "../services/horse/horse.server";
+
 export const MAX_SELECTED = 2;
 
-export interface SelectedHorse {
-  id: string;
-  name: string;
-}
+export type SelectedHorse = Pick<Horse, "id" | "name">;
 
 // The selection lives in session storage rather than the URL: history entries
 // snapshot the URL, so browser Back would bring back an older selection.

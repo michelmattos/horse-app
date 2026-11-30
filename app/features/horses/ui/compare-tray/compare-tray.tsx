@@ -3,10 +3,10 @@ import { flushSync } from "react-dom";
 import { Link } from "react-router";
 
 import { formatValue } from "../../utils/format-value";
-import { compareHref, MAX_SELECTED } from "../../utils/selection";
+import { compareHref, MAX_SELECTED, type SelectedHorse } from "../../utils/selection";
 
 export interface CompareTrayProps {
-  selected: { id: string; name: string }[];
+  selected: SelectedHorse[];
   onRemove: (id: string) => void;
 }
 

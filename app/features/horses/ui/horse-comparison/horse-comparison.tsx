@@ -1,16 +1,22 @@
 import { Link } from "react-router";
 
+import type { Horse } from "../../services/horse/horse.server";
+import { ANIMAL_TYPE_LABELS } from "../../utils/animal-type-labels";
 import { formatValue } from "../../utils/format-value";
 import { barWidth, type StatRange } from "../../utils/stat-scale";
 
-interface ComparedHorse {
-  id: string;
-  name: string;
-  profile: {
-    favouriteFood: string | null;
-    physical: { height: number | null; weight: number | null } | null;
-  } | null;
-}
+type ComparedHorse = Pick<Horse, "id" | "name" | "type" | "profile">;
+
+const LABEL_CLASS =
+  "py-3 pr-2 pl-4 text-left font-normal break-words text-gray-600 dark:text-gray-300";
+
+const TEXT_ROWS = [
+  {
+    label: "Type",
+    valueOf: (horse: ComparedHorse) => horse.type && ANIMAL_TYPE_LABELS[horse.type],
+  },
+  { label: "Favourite food", valueOf: (horse: ComparedHorse) => horse.profile?.favouriteFood },
+];
 
 export interface HorseComparisonProps {
   horses: ComparedHorse[];
@@ -72,27 +78,23 @@ export function HorseComparison({ horses, ranges }: HorseComparisonProps) {
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-          <tr>
-            <th
-              scope="row"
-              className="py-3 pr-2 pl-4 text-left font-normal break-words text-gray-600 dark:text-gray-300"
-            >
-              Favourite food
-            </th>
-            {horses.map((horse, index) => (
-              <td key={horse.id} className={columnClass(index)}>
-                <div className={`${valueClass(index)} break-words`}>
-                  {formatValue(horse.profile?.favouriteFood)}
-                </div>
-              </td>
-            ))}
-          </tr>
+          {TEXT_ROWS.map(({ label, valueOf }) => (
+            <tr key={label}>
+              <th scope="row" className={LABEL_CLASS}>
+                {label}
+              </th>
+              {horses.map((horse, index) => (
+                <td key={horse.id} className={columnClass(index)}>
+                  <div className={`${valueClass(index)} break-words`}>
+                    {formatValue(valueOf(horse))}
+                  </div>
+                </td>
+              ))}
+            </tr>
+          ))}
           {stats.map(({ label, unit, range, valueOf }) => (
             <tr key={label}>
-              <th
-                scope="row"
-                className="py-3 pr-2 pl-4 text-left font-normal break-words text-gray-600 dark:text-gray-300"
-              >
+              <th scope="row" className={LABEL_CLASS}>
                 {label}
               </th>
               {horses.map((horse, index) => {

@@ -1,10 +1,6 @@
 import type { Horse } from "../../services/horse/horse.server";
+import { ANIMAL_TYPE_LABELS } from "../../utils/animal-type-labels";
 import { formatValue } from "../../utils/format-value";
-
-const ANIMAL_TYPE_LABELS: Record<NonNullable<Horse["type"]>, string> = {
-  horse: "Horse",
-  pony: "Pony",
-};
 
 export type HorseDetailsProps = Pick<Horse, "type" | "profile">;
 
