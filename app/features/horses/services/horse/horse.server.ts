@@ -66,7 +66,7 @@ export async function createHorse(values: HorseFormValues): Promise<CreateHorseR
 
   return {
     ok: true,
-    id: await parseResponse(z.string(), sent.response, "PUT /horse", SAVE_FAILED),
+    id: await parseResponse(z.guid(), sent.response, "PUT /horse", SAVE_FAILED),
   };
 }
 
@@ -125,7 +125,8 @@ async function parseResponse<T extends z.ZodType>(
   endpoint: string,
   failureMessage: string,
 ): Promise<z.infer<T>> {
-  const result = schema.safeParse(await response.json());
+  // A body that isn't JSON breaks the contract too, so log it the same way.
+  const result = schema.safeParse(await response.json().catch(() => undefined));
   if (!result.success) {
     console.error(`${endpoint} returned an invalid response:\n${z.prettifyError(result.error)}`);
     throw new Response(failureMessage, { status: 500 });

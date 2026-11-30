@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.hoisted(() => vi.stubEnv("API_URL", "http://api.test"));
 
-import { getHorse, getAllHorses, updateHorse } from "./horse.server";
+import { createHorse, getHorse, getAllHorses, updateHorse } from "./horse.server";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -48,6 +48,22 @@ describe("getHorse", () => {
     vi.stubGlobal("fetch", async () => new Response(null, { status }));
 
     await expect(getHorse("unknown")).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe("createHorse", () => {
+  // The add page redirects to the returned id, so anything else must not be
+  // treated as a new horse.
+  it.each([
+    ["an empty id", () => Response.json("")],
+    ["a path segment", () => Response.json("..")],
+    ["a non-JSON body", () => new Response("not json")],
+  ])("responds 500 when the backend answers with %s", async (_case, answer) => {
+    vi.stubGlobal("fetch", async () => answer());
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    await expect(createHorse({ name: "Artax" })).rejects.toMatchObject({ status: 500 });
+    expect(log).toHaveBeenCalledWith(expect.stringContaining("PUT /horse returned an invalid"));
   });
 });
 

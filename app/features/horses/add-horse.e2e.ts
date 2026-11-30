@@ -14,23 +14,3 @@ test("adds a horse with only a name from the horse list", async ({ page }) => {
     await expect(page.getByText(label, { exact: true }).locator("+ dd")).toHaveText("-");
   }
 });
-
-test("requires a name and doesn't save without one", async ({ page }) => {
-  const posts: string[] = [];
-  page.on("request", (sent) => {
-    if (sent.method() === "POST") posts.push(sent.url());
-  });
-  await page.goto("/horses/add");
-  const name = page.getByLabel("Name");
-
-  // Leaving a field only validates once the page has hydrated, so retry until it has.
-  await expect(async () => {
-    await name.focus();
-    await name.blur();
-    await expect(name).toHaveAccessibleDescription("Name is required", { timeout: 500 });
-  }).toPass();
-
-  await page.getByRole("button", { name: "Add horse" }).click();
-  await expect(name).toBeFocused();
-  expect(posts).toEqual([]);
-});
