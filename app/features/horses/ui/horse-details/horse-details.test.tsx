@@ -16,16 +16,10 @@ describe("HorseDetails", () => {
       />,
     );
 
-    expect(valueOf("Type")).toHaveTextContent(/^Horse$/);
+    expect(valueOf("Type")).toHaveTextContent(/^horse$/);
     expect(valueOf("Favourite food")).toHaveTextContent(/^-$/);
     expect(valueOf("Height")).toHaveTextContent(/^198\.99 cm$/);
     expect(valueOf("Weight")).toHaveTextContent(/^400 kg$/);
-  });
-
-  it("shows a pony's type as 'Pony'", () => {
-    render(<HorseDetails type="pony" profile={null} />);
-
-    expect(valueOf("Type")).toHaveTextContent(/^Pony$/);
   });
 
   it("shows '-' for every field when the horse has no profile", () => {

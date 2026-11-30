@@ -10,7 +10,16 @@ function renderPage(page: number, totalPages: number) {
   const Stub = createRoutesStub([
     {
       path: "/horses",
-      Component: () => <HorseList horses={horses} page={page} totalPages={totalPages} />,
+      Component: () => (
+        <HorseList
+          horses={horses}
+          page={page}
+          totalPages={totalPages}
+          selected={[]}
+          canSelectMore
+          onToggle={() => {}}
+        />
+      ),
     },
   ]);
   render(<Stub initialEntries={["/horses"]} />);
