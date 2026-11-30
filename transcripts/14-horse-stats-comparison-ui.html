@@ -1,0 +1,2907 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>14 — Horse Stats Comparison UI · AI Session Transcript</title>
+    <style>
+      :root {
+        --bg: #f8f9fb;
+        --surface: #ffffff;
+        --surface-subtle: #f1f3f7;
+        --surface-hover: #eaeef5;
+        --border: #e4e7ee;
+        --border-strong: #d0d5e0;
+        --text: #14171f;
+        --text-secondary: #525b6d;
+        --text-muted: #768096;
+        --accent: #2563eb;
+        --accent-soft: #eff6ff;
+        --accent-border: #bfdbfe;
+        --user-bubble-bg: #2563eb;
+        --user-bubble-text: #ffffff;
+        --user-code-bg: rgba(255, 255, 255, 0.18);
+        --code-bg: #f4f6fa;
+        --code-block-bg: #141821;
+        --code-block-header: #1d2330;
+        --code-block-text: #e6edf7;
+        --badge-claude-bg: #fef3eb;
+        --badge-claude-text: #b45309;
+        --badge-claude-border: #fed7aa;
+        --badge-gemini-bg: #eef2ff;
+        --badge-gemini-text: #4338ca;
+        --badge-gemini-border: #c7d2fe;
+        --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+        --shadow-md: 0 4px 16px rgba(16, 24, 40, 0.06);
+        --radius: 14px;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0e1015;
+          --surface: #151821;
+          --surface-subtle: #1c202c;
+          --surface-hover: #232838;
+          --border: #252a38;
+          --border-strong: #343b4f;
+          --text: #edf0f7;
+          --text-secondary: #a5b0c4;
+          --text-muted: #78849b;
+          --accent: #60a5fa;
+          --accent-soft: rgba(59, 130, 246, 0.14);
+          --accent-border: rgba(96, 165, 250, 0.35);
+          --user-bubble-bg: #2563eb;
+          --user-bubble-text: #ffffff;
+          --user-code-bg: rgba(255, 255, 255, 0.18);
+          --code-bg: #1e2330;
+          --code-block-bg: #0b0d12;
+          --code-block-header: #141822;
+          --code-block-text: #e6edf7;
+          --badge-claude-bg: rgba(217, 119, 6, 0.15);
+          --badge-claude-text: #fbbf24;
+          --badge-claude-border: rgba(251, 191, 36, 0.3);
+          --badge-gemini-bg: rgba(99, 102, 241, 0.18);
+          --badge-gemini-text: #a5b4fc;
+          --badge-gemini-border: rgba(165, 180, 252, 0.3);
+          --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+          --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
+        }
+      }
+
+      :root[data-theme="dark"] {
+        --bg: #0e1015;
+        --surface: #151821;
+        --surface-subtle: #1c202c;
+        --surface-hover: #232838;
+        --border: #252a38;
+        --border-strong: #343b4f;
+        --text: #edf0f7;
+        --text-secondary: #a5b0c4;
+        --text-muted: #78849b;
+        --accent: #60a5fa;
+        --accent-soft: rgba(59, 130, 246, 0.14);
+        --accent-border: rgba(96, 165, 250, 0.35);
+        --user-bubble-bg: #2563eb;
+        --user-bubble-text: #ffffff;
+        --user-code-bg: rgba(255, 255, 255, 0.18);
+        --code-bg: #1e2330;
+        --code-block-bg: #0b0d12;
+        --code-block-header: #141822;
+        --code-block-text: #e6edf7;
+        --badge-claude-bg: rgba(217, 119, 6, 0.15);
+        --badge-claude-text: #fbbf24;
+        --badge-claude-border: rgba(251, 191, 36, 0.3);
+        --badge-gemini-bg: rgba(99, 102, 241, 0.18);
+        --badge-gemini-text: #a5b4fc;
+        --badge-gemini-border: rgba(165, 180, 252, 0.3);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+        font-size: 15px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      /* Sticky top bar */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: color-mix(in srgb, var(--surface) 88%, transparent);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar-inner {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      .back-link:hover {
+        background: var(--surface-subtle);
+        text-decoration: none;
+      }
+
+      .topbar-title {
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .session-pill {
+        font-size: 12px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--surface-subtle);
+        color: var(--text-secondary);
+        flex-shrink: 0;
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 32px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-secondary);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      .icon-btn:hover {
+        background: var(--surface-subtle);
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .icon-btn[aria-disabled="true"] {
+        opacity: 0.35;
+        pointer-events: none;
+      }
+
+      /* Badges */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 9px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 500;
+        border: 1px solid var(--border);
+        background: var(--surface-subtle);
+        color: var(--text-secondary);
+        white-space: nowrap;
+      }
+
+      .badge-claude {
+        background: var(--badge-claude-bg);
+        color: var(--badge-claude-text);
+        border-color: var(--badge-claude-border);
+      }
+
+      .badge-gemini {
+        background: var(--badge-gemini-bg);
+        color: var(--badge-gemini-text);
+        border-color: var(--badge-gemini-border);
+      }
+
+      .badge-pr {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-color: var(--accent-border);
+      }
+
+      .badge-pr:hover {
+        text-decoration: none;
+        filter: brightness(0.95);
+      }
+
+      /* Main chat container */
+      .container {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 28px 20px 64px;
+      }
+
+      .session-header {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px 22px;
+        margin-bottom: 28px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .session-header h1 {
+        margin: 0 0 12px;
+        font-size: 22px;
+        line-height: 1.3;
+        letter-spacing: -0.02em;
+      }
+
+      .meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      .meta-note {
+        margin: 12px 0 0;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      /* Chat messages */
+      .chat {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .msg {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .msg-user {
+        align-items: flex-end;
+      }
+
+      .msg-assistant {
+        align-items: stretch;
+      }
+
+      .msg-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .msg-user .msg-meta {
+        padding-right: 4px;
+      }
+
+      .avatar {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .avatar-claude {
+        background: var(--badge-claude-bg);
+        color: var(--badge-claude-text);
+        border: 1px solid var(--badge-claude-border);
+      }
+
+      .avatar-gemini {
+        background: var(--badge-gemini-bg);
+        color: var(--badge-gemini-text);
+        border: 1px solid var(--badge-gemini-border);
+      }
+
+      .role-name {
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .bubble-user {
+        max-width: min(82%, 660px);
+        background: var(--user-bubble-bg);
+        color: var(--user-bubble-text);
+        padding: 12px 16px;
+        border-radius: 18px 18px 4px 18px;
+        box-shadow: var(--shadow-sm);
+        overflow-wrap: anywhere;
+      }
+
+      .bubble-user a {
+        color: #ffffff;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      .bubble-user.prose code {
+        background: var(--user-code-bg);
+        color: #ffffff;
+      }
+
+      .bubble-user.prose pre {
+        background: rgba(0, 0, 0, 0.25);
+      }
+
+      .bubble-user.prose blockquote {
+        background: rgba(255, 255, 255, 0.16);
+        border-left-color: rgba(255, 255, 255, 0.8);
+        color: rgba(255, 255, 255, 0.96);
+      }
+
+      .bubble-assistant {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px 22px;
+        box-shadow: var(--shadow-sm);
+        overflow-wrap: anywhere;
+      }
+
+      /* Prose styling inside messages */
+      .prose > :first-child {
+        margin-top: 0;
+      }
+      .prose > :last-child {
+        margin-bottom: 0;
+      }
+
+      .prose p {
+        margin: 0 0 12px;
+      }
+
+      .prose h1,
+      .prose h2,
+      .prose h3,
+      .prose h4 {
+        margin: 20px 0 8px;
+        line-height: 1.35;
+        letter-spacing: -0.01em;
+      }
+
+      .prose h1 {
+        font-size: 19px;
+      }
+      .prose h2 {
+        font-size: 17px;
+      }
+      .prose h3 {
+        font-size: 15.5px;
+      }
+      .prose h4 {
+        font-size: 14.5px;
+      }
+
+      .prose ul,
+      .prose ol {
+        margin: 0 0 12px;
+        padding-left: 22px;
+      }
+
+      .prose li {
+        margin: 4px 0;
+      }
+
+      .prose li > ul,
+      .prose li > ol {
+        margin: 4px 0;
+      }
+
+      .prose hr {
+        border: 0;
+        border-top: 1px solid var(--border);
+        margin: 18px 0;
+      }
+
+      .prose blockquote {
+        margin: 12px 0;
+        padding: 8px 14px;
+        border-left: 3px solid var(--accent);
+        background: var(--surface-subtle);
+        border-radius: 0 8px 8px 0;
+        color: var(--text-secondary);
+      }
+
+      .prose blockquote > :first-child {
+        margin-top: 0;
+      }
+      .prose blockquote > :last-child {
+        margin-bottom: 0;
+      }
+
+      .prose code {
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 0.87em;
+        background: var(--code-bg);
+        padding: 2px 5px;
+        border-radius: 5px;
+      }
+
+      /* Code blocks */
+      .code-block {
+        margin: 14px 0;
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--code-block-bg);
+        border: 1px solid var(--border);
+      }
+
+      .code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 12px;
+        background: var(--code-block-header);
+        color: #94a3b8;
+        font-size: 12px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+
+      .copy-btn {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: #cbd5e1;
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      .copy-btn:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+      }
+
+      .code-block pre {
+        margin: 0;
+        padding: 12px 14px;
+        overflow-x: auto;
+        color: var(--code-block-text);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .code-block pre code {
+        background: transparent;
+        padding: 0;
+        font-size: inherit;
+        color: inherit;
+      }
+
+      /* Tables */
+      .table-wrap {
+        margin: 14px 0;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+
+      .prose table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+      }
+
+      .prose th,
+      .prose td {
+        padding: 8px 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+
+      .prose th {
+        background: var(--surface-subtle);
+        font-weight: 600;
+      }
+
+      .prose tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .omitted-note {
+        font-style: italic;
+        color: var(--text-muted);
+      }
+
+      .bubble-user .omitted-note {
+        color: rgba(255, 255, 255, 0.85);
+      }
+
+      /* Bottom session pager */
+      .pager {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 36px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+      }
+
+      .pager-card {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+      }
+
+      .pager-card:hover {
+        background: var(--surface-subtle);
+        text-decoration: none;
+      }
+
+      .pager-card.next {
+        text-align: right;
+        align-items: flex-end;
+      }
+
+      .pager-label {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .pager-title {
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      /* Index page */
+      .hero {
+        margin-bottom: 24px;
+      }
+
+      .hero h1 {
+        margin: 0 0 8px;
+        font-size: 26px;
+        letter-spacing: -0.025em;
+      }
+
+      .hero p {
+        margin: 0 0 12px;
+        color: var(--text-secondary);
+      }
+
+      .info-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 18px;
+        font-size: 13.5px;
+        color: var(--text-secondary);
+        margin-bottom: 20px;
+      }
+
+      .info-box ul {
+        margin: 6px 0 0;
+        padding-left: 18px;
+      }
+
+      .info-box li {
+        margin: 3px 0;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .search-input {
+        flex: 1;
+        min-width: 220px;
+        padding: 9px 13px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 14px;
+        font-family: inherit;
+      }
+
+      .search-input:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: -1px;
+      }
+
+      .session-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .session-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 18px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        box-shadow: var(--shadow-sm);
+        transition:
+          border-color 0.15s ease,
+          background 0.15s ease;
+      }
+
+      .session-card:hover {
+        border-color: var(--border-strong);
+        background: var(--surface-subtle);
+        text-decoration: none;
+      }
+
+      .session-card-main {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .session-card-top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+
+      .session-card-title {
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .session-card-preview {
+        font-size: 13px;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .session-card-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      @media (max-width: 640px) {
+        .topbar-title {
+          display: none;
+        }
+        .bubble-user {
+          max-width: 92%;
+        }
+        .bubble-assistant {
+          padding: 14px 16px;
+        }
+        .pager {
+          grid-template-columns: 1fr;
+        }
+        .session-card {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .session-card-meta {
+          justify-content: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <a class="back-link" href="./index.html">← All sessions</a>
+          <span class="session-pill">14 / 18</span>
+          <span class="topbar-title">Horse Stats Comparison UI</span>
+        </div>
+        <div class="topbar-right">
+          <a
+            class="icon-btn"
+            href="./13-add-horse-detail-editing.html"
+            title="Previous: Add Horse Detail Editing"
+            >← Prev</a
+          >
+          <a
+            class="icon-btn"
+            href="./15-skip-ci-jobs-without-impact.html"
+            title="Next: Skip CI Jobs Without Impact"
+            >Next →</a
+          >
+          <button type="button" id="theme-toggle" class="icon-btn">Dark</button>
+        </div>
+      </div>
+    </header>
+    <main class="container">
+      <section class="session-header">
+        <h1>14 — Horse Stats Comparison UI</h1>
+        <div class="meta-row">
+          <span class="badge badge-claude">claude-opus-5-5</span>
+          <a
+            class="badge badge-pr"
+            href="https://github.com/michelmattos/horse-app/pull/12"
+            target="_blank"
+            rel="noopener noreferrer"
+            >PR #12</a
+          >
+          <span class="badge">2026-11-29 22:54 UTC</span>
+          <span class="badge">branch: feat/horse-comparison</span>
+          <span class="badge">48 messages</span>
+        </div>
+        <p class="meta-note">
+          <strong>Delegated reviews omitted:</strong> 6 subagent runs (<code>claude-opus-5-5</code>,
+          <code>gemini-4-neon</code>, <code>gpt-6.2-sol</code>); findings are summarized in the
+          conversation below.
+        </p>
+      </section>
+      <section class="chat">
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>22:54 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              Users should be able to select 2 horses in the list-horses page and see their stats
+              side-by-side for comparison. Before we commit to any code change, I need you to
+              delegate to Opus high 5 unique UI html prototypes (put them in some folder in /tmp) so
+              I can decide and iterate on the best UI/UX for this.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>22:56 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              I&#x27;ve started 5 Opus 5.5 (high effort) agents. Each one is building a different
+              comparison prototype into <code>/tmp/horse-compare-prototypes/</code>. They all work
+              from the same brief, <code>BRIEF.md</code>. It covers your current Tailwind styling,
+              dark mode, phone width, keyboard access, horses with missing stats, and two picked
+              horses being on different pages of the list.
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Agent</th>
+                    <th>Concept</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>1</td>
+                    <td>Prototype 1 — Compare tray</td>
+                    <td>
+                      A checkbox on each row and a tray pinned to the bottom of the screen. The
+                      comparison is a two-column table, and the back button returns to the list.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>2</td>
+                    <td>Prototype 2 — Split pane</td>
+                    <td>
+                      The list on the left and a comparison panel on the right that updates as you
+                      pick. Each stat is a pair of mirrored bars. Picking a third horse replaces the
+                      oldest pick, with undo. On phones the panel becomes a bottom sheet.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>3</td>
+                    <td>Prototype 3 — Versus slots</td>
+                    <td>
+                      &quot;Horse A&quot; vs &quot;Horse B&quot; slots above the list, each with its
+                      own search box. Once both are filled, a head-to-head scoreboard shows each
+                      stat with its difference.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>4</td>
+                    <td>Prototype 4 — Compare mode dialog</td>
+                    <td>
+                      A &quot;Compare&quot; button switches the list into a selection mode. Picking
+                      the second horse opens a pop-up comparison with to-scale height visuals and
+                      weight ratios.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>5</td>
+                    <td>Prototype 5 — Pinned baseline</td>
+                    <td>
+                      You pin one horse as a reference. Every other row then shows small differences
+                      against it, and expanding a row opens the side-by-side comparison.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Each file runs straight from disk and includes a short note on why it&#x27;s designed
+              that way and what it gives up. When they finish, I&#x27;ll check each file and send
+              you the paths with a one-line summary of each.
+            </p>
+            <p>Prototype 1 (compare tray) is finished: <code>01-compare-tray.html</code>.</p>
+            <ul>
+              <li>
+                <strong>Selecting:</strong> each row gets its own checkbox, and a tray pinned to the
+                bottom keeps your picks when you change pages. Clicking a horse&#x27;s name still
+                opens its details page.
+              </li>
+              <li>
+                <strong>Third pick:</strong> this prototype blocks it rather than swapping one out.
+                The other checkboxes dim, and a message explains you need to remove a horse first.
+              </li>
+              <li>
+                <strong>Comparison:</strong> a two-column table with a shareable
+                <code>?compare=a,b</code> link that also makes the back button work. The larger
+                value is marked in neutral blue, since bigger isn&#x27;t better.
+              </li>
+              <li>
+                <strong>Downside:</strong> the tray takes up about 150px at the bottom of a phone
+                screen.
+              </li>
+            </ul>
+            <p>
+              The agent checked the list, the tray and the comparison table on a phone-sized screen.
+              It did not test the back button, swapping sides or dark mode.
+            </p>
+            <p>Prototypes 2–5 are still being built.</p>
+            <p>Prototype 5 (pinned baseline) is finished: <code>05-pinned-baseline.html</code>.</p>
+            <ul>
+              <li>
+                <strong>How it works:</strong> you pin one horse as the reference, and it stays in a
+                sticky card at the top, even on other pages. Every other row then shows small grey
+                differences against it, like <code>↑ 15.5 cm · ↓ 70 kg</code>. &quot;Compare ▾&quot;
+                opens that row in place into a side-by-side panel.
+              </li>
+              <li>
+                <strong>Third pick:</strong> there&#x27;s no error. Pinning another horse replaces
+                the reference and offers Undo.
+              </li>
+              <li>
+                <strong>Main cost:</strong> the list would need the full stats for every row, not
+                just names, plus a lookup for the pinned horse when it&#x27;s on another page. This
+                is the only prototype so far that needs a bigger change to how the list loads its
+                data.
+              </li>
+              <li>
+                <strong>Other downsides:</strong> you can&#x27;t compare two horses unless one of
+                them is pinned, the extra numbers clutter every row, and &quot;pin&quot; can read as
+                &quot;favourite&quot;.
+              </li>
+            </ul>
+            <p>
+              The agent checked it on a phone-sized screen in light and dark mode, but not at
+              desktop width, with the keyboard or with a screen reader.
+            </p>
+            <p>Prototypes 2, 3 and 4 are still being built.</p>
+            <p>Prototype 2 (split pane) is finished: <code>02-split-pane.html</code>.</p>
+            <ul>
+              <li>
+                <strong>How it works:</strong> on desktop the list sits on the left and the
+                comparison panel on the right fills in as you pick. Each stat is a pair of mirrored
+                bars scaled against the whole herd, with the exact value shown as text.
+              </li>
+              <li>
+                <strong>Picking:</strong> each row gets a <code>+ Compare</code> toggle next to the
+                name, which still links to the details page. Picks are kept in the URL, so they
+                survive paging, reload and the back button.
+              </li>
+              <li>
+                <strong>Third pick:</strong> it replaces the oldest pick and shows an undo toast.
+                The horse you kept stays on its side.
+              </li>
+              <li>
+                <strong>Phone:</strong> the panel becomes a bottom sheet that peeks with
+                &quot;Comparing A vs B&quot;.
+              </li>
+              <li>
+                <strong>Caveat:</strong> none of the interactions have been tested. The agent only
+                took screenshots of picks that were already loaded, and did not click through
+                picking, replacing, undo or dragging the sheet.
+              </li>
+            </ul>
+            <p>Prototypes 3 and 4 are still being built.</p>
+            <p>Prototype 3 (versus slots) is finished: <code>03-versus-slots.html</code>.</p>
+            <ul>
+              <li>
+                <strong>How it works:</strong> two slots, A and B, sit above the list with a VS
+                divider between them. The first empty slot is highlighted to show it&#x27;s the one
+                being filled. Each row&#x27;s button says where the pick goes (&quot;Add as A&quot;
+                / &quot;Replace A&quot;).
+              </li>
+              <li>
+                <strong>Picks on other pages:</strong> each slot has its own search box over all
+                horses, which is the main extra here.
+              </li>
+              <li>
+                <strong>Third pick:</strong> &quot;Replace…&quot; asks which slot to replace, so
+                nothing is overwritten without asking.
+              </li>
+              <li>
+                <strong>Comparison:</strong> a head-to-head scoreboard with a difference badge per
+                stat and a line like &quot;A taller · B heavier&quot;. It colours each slot indigo
+                or amber instead of green and red, and never names an overall winner.
+              </li>
+              <li>
+                <strong>Costs:</strong> the search needs a new backend lookup by name, since the
+                list only loads the current page. The slot panel takes about 170px above the list on
+                phones, and the highlighted-slot idea is one more thing to learn.
+              </li>
+              <li>
+                <strong>Tested:</strong> the agent ran it in headless Chrome at phone width (light)
+                and desktop (dark) with no errors. It covered picking from the list, paging, picking
+                through search, replacing and swapping, and fixed two layout problems it found.
+              </li>
+            </ul>
+            <p>Prototype 4 is still being built.</p>
+            <p>
+              All 5 prototypes are in <code>/tmp/horse-compare-prototypes/</code>. Each one opens
+              straight from disk and has a collapsible note in the corner explaining why it&#x27;s
+              built that way and what it gives up.
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>File</th>
+                    <th>Picking 2 horses</th>
+                    <th>Third pick</th>
+                    <th>Comparison view</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>1</td>
+                    <td><code>01-compare-tray.html</code></td>
+                    <td>Checkbox per row, tray pinned to the bottom</td>
+                    <td>Blocked, with a reason</td>
+                    <td>
+                      Two-column table with differences, shareable <code>?compare=a,b</code> link
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>2</td>
+                    <td><code>02-split-pane.html</code></td>
+                    <td>
+                      <code>+ Compare</code> toggle per row; on phones the panel is a bottom sheet
+                    </td>
+                    <td>Replaces the oldest pick, with Undo</td>
+                    <td>
+                      Comparison panel beside the list that fills in as you pick, with mirrored bars
+                      per stat
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>3</td>
+                    <td><code>03-versus-slots.html</code></td>
+                    <td>A and B slots above the list, each with its own search box</td>
+                    <td>Asks which slot to replace</td>
+                    <td>Head-to-head scoreboard, e.g. &quot;A taller · B heavier&quot;</td>
+                  </tr>
+                  <tr>
+                    <td>4</td>
+                    <td><code>04-compare-mode-dialog.html</code></td>
+                    <td>A &quot;Compare&quot; button switches the list into a selection mode</td>
+                    <td>Blocked</td>
+                    <td>Pop-up with height bars and a weight ratio (&quot;1.6× heavier&quot;)</td>
+                  </tr>
+                  <tr>
+                    <td>5</td>
+                    <td><code>05-pinned-baseline.html</code></td>
+                    <td>
+                      Pin one horse as a reference; every row shows its differences against it
+                    </td>
+                    <td>Pinning another replaces the reference</td>
+                    <td>Row opens in place into a side-by-side panel</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              <strong>Testing gaps:</strong> each agent did its own checks in a headless browser,
+              but none clicked through everything.
+            </p>
+            <ul>
+              <li>
+                Prototype 2: picking, replacing, undo and the bottom sheet were never clicked; it
+                was only screenshotted with picks already loaded.
+              </li>
+              <li>
+                Prototype 1: the back button, swapping sides and dark mode weren&#x27;t tested.
+              </li>
+              <li>Prototype 5: keyboard use and desktop width weren&#x27;t checked.</li>
+            </ul>
+            <p>
+              <strong>What each would need in the real app:</strong> right now the list only loads
+              names, so every option needs some extra data.
+            </p>
+            <ul>
+              <li>
+                <strong>1, 2 and 4</strong> only need the two picked horses, and loading one horse
+                already exists.
+              </li>
+              <li><strong>3</strong> needs a search across all horses.</li>
+              <li><strong>5</strong> needs full stats for every row on the list.</li>
+            </ul>
+            <p>
+              <strong>My pick:</strong> 1, possibly with 2&#x27;s bars inside its table. It needs
+              the least new loading, a comparison link that can be shared and works with the back
+              button fits how the app already handles pages, and it&#x27;s the easiest to test.
+            </p>
+            <p>
+              Which one should we take forward, or which parts should I combine into the next round?
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>23:14 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              Go with 1, but use 2&#x27;s bars in the table. Also, avoid any unnecessary text/alerts
+              in the UI: it should be simple and minimal. Once you&#x27;re done, start a
+              multi-review and address any valid findings. Then create and babysit a PR.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>23:16 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Building option 1 with option 2&#x27;s bars in the real app now. I&#x27;ll keep the
+              selection in the URL so it survives page changes and the back button.
+            </p>
+            <p>Writing the selection utilities, tray, comparison table and new route now.</p>
+            <p>Now the tests.</p>
+            <p>
+              Chromium and Firefox pass all e2e tests. WebKit can&#x27;t launch on this machine
+              (missing system libraries), so CI will cover it. Next I&#x27;m taking screenshots to
+              check the UI.
+            </p>
+            <p>
+              The UI looks right in light and dark, on desktop and phone. Committing, then starting
+              the multi-review.
+            </p>
+            <p>
+              The feature is built and committed on <code>feat/horse-comparison</code>; the PR
+              isn&#x27;t open yet. Three reviewers are now checking the change on their own: GPT
+              Sol, Opus and Gemini Neon, all at xhigh effort.
+            </p>
+            <p><strong>What I built:</strong></p>
+            <ul>
+              <li>
+                <strong>List page:</strong> each horse has a checkbox, and you can pick at most 2.
+                Picks are kept in the URL, so they survive changing pages and the back button.
+              </li>
+              <li>
+                <strong>Tray:</strong> once a horse is picked, a bar at the bottom shows two slots
+                with a × on each, plus a Compare button that works only when both slots are filled.
+                There&#x27;s no hint text, alert or legend anywhere.
+              </li>
+              <li>
+                <strong>Comparison page:</strong> a new page at <code>/horses/compare</code> shows a
+                table with favourite food, height and weight. The two horses get mirrored bars (blue
+                and orange) scaled across the whole herd, and missing values show <code>-</code>. A
+                made-up or unknown link returns a 404.
+              </li>
+            </ul>
+            <p><strong>Testing:</strong></p>
+            <ul>
+              <li>Unit tests, typecheck and lint pass.</li>
+              <li>
+                The end-to-end tests pass in Chromium and Firefox, including picking horses on two
+                different pages and comparing them.
+              </li>
+              <li>
+                WebKit can&#x27;t launch on this machine because system libraries are missing, so CI
+                will be its first run.
+              </li>
+              <li>
+                I checked screenshots in light and dark mode, on desktop and phone. They&#x27;re
+                saved in <code>/tmp/pr-evidence/</code> for the PR.
+              </li>
+            </ul>
+            <p>
+              Once all three reviews are back, I&#x27;ll fix the findings that hold up, then open
+              the PR and watch it until it&#x27;s done.
+            </p>
+            <p>
+              GPT Sol&#x27;s review is back with three issues. Each was reproduced in Chromium
+              against the running backend.
+            </p>
+            <ul>
+              <li>
+                <strong>Back button can drop a pick (medium):</strong> if you tick a horse and then
+                click Compare or Next before the page finishes loading, pressing Back can bring the
+                list back without that horse ticked. The new page is built from what the screen
+                showed, but the history entry still holds the older URL.
+              </li>
+              <li>
+                <strong>Bars can misrepresent which horse is bigger (medium):</strong> at 320px
+                wide, a 198.99 cm horse got a longer bar than a 200 cm one. Two horses with the same
+                height also got different bar lengths. The left column has 8px more padding, so the
+                same percentage draws a longer bar on that side.
+              </li>
+              <li>
+                <strong>Tray can hide keyboard focus (medium):</strong> on a short window (900 ×
+                475), tabbing down the list moved focus onto checkboxes and links sitting fully
+                underneath the tray, and the page didn&#x27;t scroll to show them.
+              </li>
+            </ul>
+            <p>
+              All three look valid to me. I&#x27;ll fix them after the Opus and Neon reviews come
+              back, so overlapping findings get handled together.
+            </p>
+            <p>
+              Opus&#x27;s review is back too: three issues and two improvements, all reproduced. It
+              overlaps with GPT Sol on the back-button and focus-under-the-tray problems. Both
+              back-button bugs come from storing the picks in the URL, so I&#x27;ll keep them in
+              session storage instead, as prototype 1 did, and leave only the comparison itself in
+              the URL. That clears up three findings in one change, and I&#x27;ll start on it while
+              Neon finishes.
+            </p>
+            <p>
+              Moving the picks into session storage and fixing the bar padding and the tray focus
+              issues. Next I&#x27;ll update the compare route and tests.
+            </p>
+            <p>
+              Unit tests pass, and the new focus test fails if the fix is removed. One end-to-end
+              test failed once in Chromium and then passed on rerun, so I&#x27;m looking into that
+              flake.
+            </p>
+            <p>
+              The flake comes from the first checkbox click landing before React has taken over the
+              server-rendered page. That click gets dropped, so the test now retries until the pick
+              shows up in the tray.
+            </p>
+            <p>
+              I&#x27;ve committed fixes for the GPT Sol and Opus findings that hold up. Gemini
+              Neon&#x27;s review is still running.
+            </p>
+            <ul>
+              <li>
+                <strong>Back button losing picks:</strong> picks are now kept in the browser session
+                instead of the URL, so Back, paging and opening a horse&#x27;s details all keep
+                them. Only the comparison itself is in the URL. This also removes the race where
+                quick clicks could lose a pick, so the missing test for that no longer applies.
+              </li>
+              <li>
+                <strong>Bars:</strong> both columns now have the same padding, so equal values draw
+                equal bars.
+              </li>
+              <li>
+                <strong>Focus hidden by the tray:</strong> the page now keeps the focused row
+                scrolled clear of the tray.
+              </li>
+              <li>
+                <strong>Focus after removing a pick:</strong> focus moves to the other pick&#x27;s ×
+                button, or to that horse&#x27;s checkbox if the tray empties. A new test fails if
+                this fix is removed.
+              </li>
+              <li>
+                <strong>&quot;Back to horses&quot;:</strong> with picks in the session, they&#x27;re
+                no longer lost. The page number is still lost (from a comparison you land on page
+                1), which was already true before this change, so I&#x27;ve left it alone.
+              </li>
+            </ul>
+            <p>
+              Unit tests, typecheck and lint pass. The end-to-end tests ran 140 times in Chromium
+              and Firefox with no failures. One test was flaky at first because a click could land
+              before the page finished loading its scripts and get dropped, so the test now retries
+              until the pick shows. On a slow connection a real user&#x27;s very first click can be
+              lost the same way.
+            </p>
+            <p>
+              I&#x27;ll go through Neon&#x27;s findings when they arrive, then open and babysit the
+              PR.
+            </p>
+            <p>
+              Most of Neon&#x27;s findings were already fixed by the earlier changes. Two still
+              applied: the empty top-left table cell was hidden from screen readers, and the
+              &quot;Favourite food&quot; label overflowed its column on narrow phones. Fixing both
+              now.
+            </p>
+            <p>
+              Next I&#x27;m retaking the screenshots, including a 320px phone, to check the layout
+              and use them as PR evidence.
+            </p>
+            <p>
+              At 320px, &quot;Favourite food&quot; breaks mid-word and &quot;198.99 cm&quot; wraps,
+              throwing one horse&#x27;s bar out of line, so I&#x27;m switching the table to a
+              smaller font on phones.
+            </p>
+            <p>
+              The value still wraps at 320px, so I&#x27;m trimming the cell padding on phones and
+              stopping numeric values from wrapping.
+            </p>
+            <p>
+              Both layouts look right now. Running the full checks, then committing and opening the
+              PR.
+            </p>
+            <p>
+              The video was attached at the end of the PR description instead of where its path was,
+              so I&#x27;m moving it into place.
+            </p>
+            <p>Now babysitting: checking current CI and review state, then watching.</p>
+            <p>
+              PR #12 is open:
+              <a
+                href="https://github.com/michelmattos/horse-app/pull/12"
+                target="_blank"
+                rel="noopener noreferrer"
+                >https://github.com/michelmattos/horse-app/pull/12</a
+              >. Format/lint/typecheck and unit tests have passed in CI; E2E tests and the Greptile
+              review are still running. I&#x27;m watching the PR and will fix any failures or valid
+              review comments as they come in.
+            </p>
+            <p><strong>What changed after the multi-review:</strong></p>
+            <ul>
+              <li>
+                <strong>Picks are stored in the browser session instead of the URL.</strong> GPT Sol
+                and Opus both showed that Back could restore an older selection, and Neon hit it
+                too. Picks now survive paging, Back and visiting a horse&#x27;s page. The trade-off
+                is that a selection can&#x27;t be shared as a link and the tray appears a moment
+                after the page loads; the comparison page itself is still shareable.
+              </li>
+              <li>
+                <strong>Equal values now draw equal bars.</strong> The two columns had different
+                padding, so a 198.99 cm horse could get a longer bar than a 200 cm one (all three
+                reviewers found this).
+              </li>
+              <li>
+                <strong>Focus fixes:</strong> the page keeps the focused row from scrolling under
+                the tray, and removing a pick moves focus to the remaining pick&#x27;s × or back to
+                that horse&#x27;s checkbox.
+              </li>
+              <li>
+                <strong>Phone layout:</strong> the comparison table no longer overflows or wraps
+                values at 320px, and its empty top-left cell is no longer hidden from screen readers
+                (it was throwing off the column alignment).
+              </li>
+              <li>
+                <strong>Comparison links:</strong> a link with missing, repeated or extra horse ids
+                now returns 404 without loading the horse list first.
+              </li>
+              <li>
+                <strong>Docs:</strong> the session-storage and bar-scaling trade-offs are recorded
+                in <code>ASSUMPTIONS.md</code>.
+              </li>
+            </ul>
+            <p>
+              The &quot;Back to horses&quot; link on the comparison page still returns to page 1
+              rather than the page you came from. That was already the case before this PR, so I
+              left it out of scope.
+            </p>
+            <p><strong>Testing:</strong></p>
+            <ul>
+              <li>Typecheck, lint and all 68 unit tests pass.</li>
+              <li>
+                E2E passes in Chromium and Firefox, including 140 repeated runs of the comparison
+                test.
+              </li>
+              <li>WebKit can&#x27;t run on this machine, so CI is its first run.</li>
+              <li>
+                One E2E flake was a click landing before React hydrated, which got dropped. The test
+                now retries until the pick appears. On a slow connection a real user&#x27;s very
+                first click can be lost the same way.
+              </li>
+            </ul>
+            <p>
+              Greptile raised two valid points: focus is lost when the last pick sits on another
+              page, and the E2E comparison test needs at least 12 horses. I&#x27;m checking CI
+              status before fixing them.
+            </p>
+            <p>E2E is still running in CI. I&#x27;m fixing both comments now.</p>
+            <p>Now the e2e test, rewritten so it needs only 3 horses and no second page.</p>
+            <p>
+              The new focus test fails when the fix is removed, as it should. The rewritten e2e test
+              fails, though: after going back from a horse&#x27;s page, the first checkbox
+              isn&#x27;t checked. Investigating.
+            </p>
+            <p>
+              The test called Back before the click had finished opening the horse&#x27;s page, so
+              Back left the site entirely. It now waits for the horse&#x27;s page to load first.
+            </p>
+            <p>
+              All end-to-end tests pass: 140 runs across Chromium and Firefox, no failures.
+              Committing, pushing, and replying to Greptile.
+            </p>
+            <p>
+              I fixed both of Greptile&#x27;s comments in 3db0f78, pushed, replied on each thread
+              and resolved them.
+            </p>
+            <ul>
+              <li>
+                <strong>Focus after removing a pick:</strong> when you remove a horse that
+                isn&#x27;t on the current page, focus now moves to the first checkbox in the list. A
+                new unit test covers this, and it fails if the fix is removed.
+              </li>
+              <li>
+                <strong>E2E needed 12+ horses:</strong> the comparison test no longer goes to page
+                2, so it now works with just three horses. It still checks that picks survive
+                leaving the list, by opening a horse&#x27;s page and pressing Back.
+              </li>
+            </ul>
+            <p>
+              The rewritten E2E test first failed locally because it pressed Back before the
+              horse&#x27;s page had opened; it now waits for that page. It then passed 70 times in a
+              row in Chromium and Firefox, twice over. Typecheck, lint and all 69 unit tests pass.
+            </p>
+            <p>CI is running again on the new commit, and I&#x27;m still watching the PR.</p>
+            <p>
+              That failure is on the previous commit. Checking the logs to see whether 3db0f78
+              already fixes it.
+            </p>
+            <p>
+              The 5b1f585 failure was the one Greptile flagged, and 3db0f78 (already pushed) should
+              fix it. In CI, the cross-page comparison test timed out clicking &quot;Next&quot; in
+              Chromium, Firefox and WebKit, because CI&#x27;s fresh backend doesn&#x27;t have enough
+              horses for a second page. Every other E2E test passed, including in WebKit, which
+              couldn&#x27;t run here.
+            </p>
+            <p>
+              On 3db0f78, format, lint and typecheck have passed; unit tests and E2E are still
+              running. I&#x27;m still watching the PR.
+            </p>
+            <p>
+              PR #12 is ready for you to review and merge:
+              <a
+                href="https://github.com/michelmattos/horse-app/pull/12"
+                target="_blank"
+                rel="noopener noreferrer"
+                >https://github.com/michelmattos/horse-app/pull/12</a
+              >. All three required checks pass on 3db0f78, including the E2E tests in Chromium,
+              Firefox and WebKit. I&#x27;ve stopped watching it, so it&#x27;s back in your inbox.
+            </p>
+            <ul>
+              <li>
+                <strong>Feature:</strong> each horse in the list has a checkbox, and a small tray at
+                the bottom of the page shows your picks with a Compare button. The comparison page
+                is a table with mirrored bars per stat, and its URL can be shared. There&#x27;s no
+                hint text or alerts anywhere.
+              </li>
+              <li>
+                <strong>Review fixes:</strong>
+                <ul>
+                  <li>
+                    Picks are now kept in the browser session instead of the URL, so going back no
+                    longer brings back an older selection.
+                  </li>
+                  <li>Equal values now get equal bar lengths.</li>
+                  <li>
+                    Focus no longer gets hidden under the tray, and it moves somewhere sensible when
+                    you remove a pick.
+                  </li>
+                  <li>The table no longer overflows on narrow phones.</li>
+                  <li>Both of Greptile&#x27;s comments are fixed and resolved.</li>
+                </ul>
+              </li>
+              <li>
+                <strong>Trade-offs</strong>, recorded in <code>ASSUMPTIONS.md</code>:
+                <ul>
+                  <li>The tray only appears once the page has finished loading its scripts.</li>
+                  <li>Your picks can&#x27;t be shared as a link; only the comparison page can.</li>
+                  <li>
+                    The bars are scaled against every horse in the list, which makes small
+                    differences look bigger.
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <strong>Known gaps I left out of scope:</strong>
+                <ul>
+                  <li>
+                    &quot;Back to horses&quot; on the comparison page always goes to page 1. That
+                    was already true before this PR.
+                  </li>
+                  <li>
+                    On a slow connection, a click made before the page has finished loading can be
+                    lost.
+                  </li>
+                </ul>
+              </li>
+            </ul>
+            <p>
+              The five prototypes are still in <code>/tmp/horse-compare-prototypes/</code> if you
+              want to look back at them.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>00:22 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              rebase this branch on top of main and address any conflict. Also read the changes
+              introduced on main and check if there is anything we need to change in this PR
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>00:22 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Main picked up three new commits, and two touch this PR: #10 adds a horse/pony
+              <code>type</code> that will clash with this branch&#x27;s list changes, and #14 asks
+              components to type props from <code>Horse</code> rather than repeat its shape.
+              I&#x27;m rebasing now.
+            </p>
+            <p>
+              The rebase is finished, with one conflict in ASSUMPTIONS.md that I resolved by keeping
+              both sides&#x27; entries. I&#x27;m now updating the PR&#x27;s code to match main,
+              starting with the Horse typing and a new Type row in the comparison.
+            </p>
+            <p>Now updating the comparison test so it covers the Type row.</p>
+            <p>
+              Unit tests, typecheck and lint are green. I&#x27;m now verifying that the production
+              build keeps server code out of the browser bundle, then running the end-to-end tests.
+            </p>
+            <p>
+              Pushed. The PR&#x27;s comparison screenshots and description predate the Type row, so
+              I&#x27;m refreshing them.
+            </p>
+            <p>
+              I&#x27;ve rebased the branch onto main and force-pushed it to PR #12, then made a few
+              changes so the PR fits what main added. CI is running again on the new commit and
+              hasn&#x27;t finished yet; I&#x27;m not watching it this time.
+            </p>
+            <p>
+              <strong>Conflict:</strong> only <code>ASSUMPTIONS.md</code> conflicted. Main and this
+              PR had both added entries to the same list, and I kept all of them.
+            </p>
+            <p><strong>What main added and what it meant for this PR:</strong></p>
+            <ul>
+              <li>
+                <strong>Horse or pony type (#10):</strong> horses now carry a type (horse at 400 kg
+                or more, pony below), shown on each horse&#x27;s page.
+                <ul>
+                  <li>The comparison table now has a Type row above Favourite food.</li>
+                  <li>
+                    The &quot;Horse&quot;/&quot;Pony&quot; labels moved into
+                    <code>utils/animal-type-labels.ts</code> so the horse page and the comparison
+                    share one copy.
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <strong>Props typed from <code>Horse</code> (#14):</strong> main&#x27;s new rule is
+                that components type their props from the shared <code>Horse</code> type instead of
+                re-describing its shape. I switched the comparison table, the tray and the selection
+                to <code>Pick&lt;Horse, ...&gt;</code>. The production build still keeps all server
+                code out of the browser bundle.
+              </li>
+              <li>
+                <strong>CI runs only affected tests (#13):</strong> nothing to change for this PR.
+              </li>
+            </ul>
+            <p>
+              Typecheck, lint, all 74 unit tests and the end-to-end tests (Chromium and Firefox)
+              pass after the rebase. I also updated the PR description and its comparison
+              screenshots to show the Type row.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>02:06 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>Rebase this branch on top of latest main and address any conflict then force push</p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>02:06 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>Rebase done and unit checks pass; running e2e before pushing.</p>
+            <p>
+              I rebased the branch onto the latest main, which added the edit-horse page (#11), and
+              force-pushed it to PR #12 with <code>--force-with-lease</code>. The new head is
+              <code>ca3252a</code>.
+            </p>
+            <ul>
+              <li>
+                <strong>Conflict:</strong> only <code>ASSUMPTIONS.md</code> conflicted, because #11
+                and this PR both added entries at the end of the same list. I kept all of them.
+              </li>
+              <li>
+                <strong>Checks:</strong> typecheck, lint, all 80 unit tests and the 18 end-to-end
+                tests (Chromium and Firefox) pass. CI will run again on the new head.
+              </li>
+            </ul>
+            <p>
+              One minor issue comes from the new edit page. The tray remembers each pick&#x27;s name
+              from when it was picked, so if you rename a horse while it&#x27;s picked, the tray
+              keeps showing the old name until you remove it and pick it again. The comparison page
+              itself always shows current names. I left this alone, but can fix it if you want.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>03:45 UTC</span></div>
+          <div class="bubble-user prose"><p>Fix it</p></div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>03:45 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Implementing a <code>syncSelected</code> that refreshes stored names wherever fresh
+              horse data is shown (list page, and the view page where saving an edit lands).
+            </p>
+            <p>Test passes with the fix and fails without it. Restoring and committing.</p>
+            <p>
+              Fixed: after you save an edit, a picked horse shows its new name in the comparison
+              tray. It&#x27;s pushed to PR #12 as <code>34c2e3b</code>.
+            </p>
+            <ul>
+              <li>
+                <strong>How it works:</strong> the stored picks get their names updated from fresh
+                data in two places:
+                <ul>
+                  <li>on the horse list, for picked horses shown on the current page;</li>
+                  <li>
+                    on a horse&#x27;s own page, which is where saving an edit takes you. This covers
+                    a picked horse that isn&#x27;t on the list page you go back to.
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <strong>Tests:</strong> I added a unit test for updating stored names, and an
+                end-to-end test that picks a horse, renames it, goes back and checks the tray. The
+                end-to-end test fails without the fix. Typecheck, lint, 81 unit tests and all 20
+                end-to-end tests (Chromium and Firefox) pass.
+              </li>
+              <li>
+                <strong>Not covered:</strong> a horse renamed somewhere other than this tab, such as
+                another tab or directly in the backend, keeps its old name in the tray. It updates
+                once you open that horse&#x27;s page or the list page that shows it.
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>03:55 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>I think we should not keep the selected horses when the user navigates away.</p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>03:55 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Making the picks list-page state: they&#x27;re kept while paging through the list, and
+              cleared once the user leaves it (horse page, comparison, reload).
+            </p>
+            <p>
+              Checks pass. I&#x27;ve recorded a new demo video for the PR and am checking it before
+              committing.
+            </p>
+            <p>Works as intended. Committing and updating the PR.</p>
+            <p>
+              Picks are now forgotten as soon as the user leaves the list page: opening a horse,
+              going to the comparison or reloading the page all clear them. They are still kept
+              while paging through the list, so the two horses can come from different pages. This
+              is pushed to PR #12 as <code>a97de04</code>.
+            </p>
+            <ul>
+              <li>
+                <strong>What changed:</strong> picks used to be saved for the whole browser tab; now
+                they belong to the list page only. That also removes the stale-name problem from the
+                last change, so I took out the name refreshing I had added and its tests.
+              </li>
+              <li>
+                <strong>Trade-off:</strong> after leaving the list, including Back from the
+                comparison, the user has to pick again. I recorded this in
+                <code>ASSUMPTIONS.md</code> and updated the PR description.
+              </li>
+              <li>
+                <strong>Tests:</strong> the end-to-end test now picks one horse on page 1 and one on
+                page 2, then compares them. Going Back to the list shows the picks cleared. The test
+                creates horses through the backend if there are too few for a second page.
+              </li>
+              <li>
+                <strong>Checks:</strong> typecheck, lint, 78 unit tests and all 18 end-to-end tests
+                (Chromium and Firefox) pass locally. CI is running on the new commit.
+              </li>
+              <li>
+                <strong>PR video:</strong> I re-recorded it so it shows the picks cleared after
+                going back.
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>04:00 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              I don&#x27;t think we should use URL search params for the selected horses, what if we
+              use react state (ie. <code>useReducer</code>)? Can you propose a solution for this?
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>04:00 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              The picks already live in React state, not the URL. Since my last commit
+              (<code>a97de04</code>), <code>useSelection</code> in
+              <code>app/features/horses/utils/selection.ts</code> keeps them in
+              <code>useState</code> inside the list page. Only the comparison page itself uses the
+              URL (<code>/horses/compare?id=a&amp;id=b</code>), and I&#x27;d keep that as is.
+            </p>
+            <p>
+              <strong
+                >Proposal: switch from <code>useState</code> to <code>useReducer</code></strong
+              >
+            </p>
+            <p>The pick rules (toggle, at most two, remove) move into a plain reducer function:</p>
+            <div class="code-block">
+              <div class="code-header">
+                <span>ts</span><button type="button" class="copy-btn">Copy</button>
+              </div>
+              <pre><code>type SelectionAction =
+  | { type: &quot;toggle&quot;; horse: SelectedHorse }
+  | { type: &quot;remove&quot;; id: string };
+
+export function selectionReducer(
+  selected: SelectedHorse[],
+  action: SelectionAction,
+): SelectedHorse[] {
+  switch (action.type) {
+    case &quot;toggle&quot;:
+      if (selected.some(({ id }) =&gt; id === action.horse.id)) {
+        return selected.filter(({ id }) =&gt; id !== action.horse.id);
+      }
+      return selected.length &lt; MAX_SELECTED ? [...selected, action.horse] : selected;
+    case &quot;remove&quot;:
+      return selected.filter(({ id }) =&gt; id !== action.id);
+  }
+}</code></pre>
+            </div>
+            <p>The list page would use it like this:</p>
+            <div class="code-block">
+              <div class="code-header">
+                <span>tsx</span><button type="button" class="copy-btn">Copy</button>
+              </div>
+              <pre><code>const [selected, dispatch] = useReducer(selectionReducer, []);
+// &lt;HorseList onToggle={(horse) =&gt; dispatch({ type: &quot;toggle&quot;, horse })} … /&gt;
+// &lt;CompareTray onRemove={(id) =&gt; dispatch({ type: &quot;remove&quot;, id })} … /&gt;</code></pre>
+            </div>
+            <p>What this gives us:</p>
+            <ul>
+              <li>
+                <strong>Rules in one place:</strong> they sit in a pure function that can be tested
+                directly, with no <code>renderHook</code> or <code>act</code>.
+              </li>
+              <li>
+                <strong>Same behaviour:</strong> picks last while paging through the list (the page
+                stays mounted) and are cleared when the user leaves it.
+              </li>
+              <li>
+                <strong>Room to grow:</strong> a new action (say &quot;clear all&quot;) is one more
+                case in the reducer, not another function in the hook.
+              </li>
+              <li><strong>Cost:</strong> a little more code than two small functions.</li>
+            </ul>
+            <p><strong>Why the comparison page keeps the URL</strong></p>
+            <p>
+              The comparison page loads its data on the server, and the server only sees the URL.
+              Without the ids there, reloading or sharing <code>/horses/compare</code> would have
+              nothing to show. Moving the ids into React state would mean either loading the
+              comparison data in the browser or giving up reload and sharing.
+            </p>
+            <p>Want me to apply the <code>useReducer</code> change?</p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>04:04 UTC</span></div>
+          <div class="bubble-user prose"><p>yes, apply the useReducer change</p></div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>04:05 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              I&#x27;ve applied the <code>useReducer</code> change and pushed it to PR #12 as
+              <code>04db8f1</code>.
+            </p>
+            <ul>
+              <li>
+                <strong><code>selection.ts</code>:</strong> the pick rules are now the pure
+                <code>selectionReducer</code> with its toggle and remove actions, replacing the
+                <code>useSelection</code> hook.
+              </li>
+              <li>
+                <strong>List page:</strong> it calls
+                <code>useReducer(selectionReducer, [])</code> and dispatches those actions from the
+                list&#x27;s checkboxes and the tray&#x27;s remove buttons.
+              </li>
+              <li>
+                <strong>Test:</strong> the unit test now runs the reducer directly, with no
+                <code>renderHook</code> or <code>act</code>.
+              </li>
+            </ul>
+            <p>
+              Behaviour hasn&#x27;t changed. Typecheck, lint, formatting, 78 unit tests and all 18
+              end-to-end tests (Chromium and Firefox) pass.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>05:33 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              Remove this. Use CSS to capitalize instead. <code>#12</code>
+              <code>#12 animal-type-labels.ts L3</code>
+            </p>
+            <p>
+              break this into multiple lines for readability
+              <code>#12 compare-horses.e2e.ts L8</code>
+            </p>
+            <p>
+              Does this need to be that complicated?
+              <code>#12 compare-horses.e2e.ts L18 to L21</code>
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>05:34 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Unit checks pass. Now stress-testing the simpler hydration wait in the e2e (repeated
+              runs) to make sure it isn&#x27;t flaky.
+            </p>
+            <p>
+              I&#x27;ve made all three changes and pushed them to PR #12 as <code>aa07129</code>.
+            </p>
+            <ul>
+              <li>
+                <strong>Animal type:</strong> I deleted <code>ANIMAL_TYPE_LABELS</code>, and the
+                horse page and comparison table now show the raw <code>horse</code>/<code
+                  >pony</code
+                >
+                value with Tailwind&#x27;s <code>capitalize</code> class.
+                <ul>
+                  <li>
+                    The unit tests now expect lowercase text, because the capitalisation is only
+                    visual.
+                  </li>
+                  <li>
+                    I removed the &quot;shows a pony as &#x27;Pony&#x27;&quot; test, since
+                    there&#x27;s no label mapping left to test.
+                  </li>
+                  <li>
+                    I dropped the line in <code>ASSUMPTIONS.md</code> saying a new animal type fails
+                    to compile until it has a label, because that&#x27;s no longer true.
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <strong>Line 8 of the e2e:</strong> the backend setup is now split over several
+                lines.
+              </li>
+              <li>
+                <strong>The retry block:</strong> it was only there to wait for the page to load its
+                JavaScript, because a click before that is ignored. I replaced it with
+                <code>goto(&quot;/horses/&quot;, { waitUntil: &quot;networkidle&quot; })</code>
+                followed by a plain <code>check()</code> and a check that the tray is visible. To
+                make sure it isn&#x27;t flaky, I ran that test 15 times each in Chromium and Firefox
+                and all 60 runs passed.
+              </li>
+            </ul>
+            <p>Typecheck, lint, 77 unit tests and all 18 end-to-end tests pass.</p>
+            <p>
+              I haven&#x27;t replied to or resolved the review threads on GitHub, because I
+              don&#x27;t have their thread IDs. Your comments may only exist in this editor and not
+              on GitHub.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>05:38 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              What this is supposed to mean? <code>#12</code>
+              <code>#12 compare-horses.e2e.ts L18</code>
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>05:38 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              The comment explains why the test waits before clicking. The server sends the list
+              page as plain HTML first, and the checkboxes only start responding once React has
+              loaded in the browser and taken over the page. A click before that is lost: the box
+              gets ticked, but the tray never shows the pick, so the test failed intermittently.
+              <code>waitUntil: &quot;networkidle&quot;</code> waits until the page&#x27;s scripts
+              have finished loading, so React has taken over by the time the test clicks.
+            </p>
+            <p>
+              The original wording was too terse. I rewrote it and pushed the change to PR #12 as
+              <code>c053e40</code>:
+            </p>
+            <div class="code-block">
+              <div class="code-header">
+                <span>ts</span><button type="button" class="copy-btn">Copy</button>
+              </div>
+              <pre><code>// The server-rendered checkboxes ignore clicks until React has loaded and
+// taken over the page, so wait for its scripts to finish loading first.</code></pre>
+            </div>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>05:50 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              Instead of a compare tray, I want to build something way simpler. When selecting a
+              horse, we should display something like &quot;1 of 2 horses selected&quot; and a
+              disabled compare button here:
+              <span class="omitted-note">(image omitted: image.png)</span><br />Selecting a second
+              one enable the compare button so the user can click on it. We should also display a
+              clear button to deselect everything.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>05:50 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Replacing the tray with an inline &quot;N of 2 horses selected · Clear · Compare&quot;
+              bar next to the heading.
+            </p>
+            <p>Checks pass. Taking screenshots to check the layout on desktop and phone.</p>
+            <p>
+              Code is pushed; finishing the PR description by moving the new video link into place.
+            </p>
+            <p>
+              I&#x27;ve replaced the comparison tray with a bar next to the &quot;Horses&quot;
+              heading and pushed it to PR #12 as <code>a396d2c</code>. Picking a horse shows &quot;1
+              of 2 horses selected&quot; with <strong>Clear</strong> and a disabled
+              <strong>Compare</strong>; picking a second one enables Compare, and Clear unticks
+              everything and hides the bar.
+            </p>
+            <p><span class="omitted-note">(image omitted: One horse selected)</span></p>
+            <p><span class="omitted-note">(image omitted: Two selected at 320px, dark)</span></p>
+            <ul>
+              <li>
+                <strong>Narrow screens:</strong> below 640px wide the bar moves to its own line
+                under the heading. On a 320px phone &quot;2 of 2 horses selected&quot; wraps onto
+                two lines, as in the second screenshot.
+              </li>
+              <li>
+                <strong>Focus:</strong> after Clear, keyboard focus moves to the first checkbox in
+                the list, because the Clear button itself disappears.
+              </li>
+              <li>
+                <strong>Removed:</strong> the tray, its per-horse remove buttons, the CSS that kept
+                rows from scrolling under it, and the stored horse names (picks are now just ids).
+              </li>
+              <li>
+                <strong>Tests:</strong> the bar has unit tests for the disabled Compare, the Compare
+                link and focus after Clear. The end-to-end test now covers picking, clearing,
+                picking across two pages and comparing.
+              </li>
+            </ul>
+            <p>
+              Typecheck, lint, 75 unit tests and all 18 end-to-end tests (Chromium and Firefox)
+              pass. I updated the PR description with new screenshots and a new demo video.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>05:57 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>Simplify it to just &quot;X of 2 selected&quot;</p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>05:58 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              The bar now reads &quot;X of 2 selected&quot;, pushed to PR #12 as
+              <code>79605fb</code>. On a 320px phone it now fits on one line, so the wrapping issue
+              from before is gone.
+            </p>
+            <p>
+              Typecheck, lint, 75 unit tests and all 18 end-to-end tests (Chromium and Firefox)
+              pass. I also updated the PR description, its screenshots and the demo video to the new
+              wording.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>06:01 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              Should we turn this into a reusable <code>Button</code> in app/shared/ui/? I think we
+              have other places where we have similar buttons <code>#12</code>
+              <code>#12 compare-bar.tsx L12 to L13</code>
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>06:02 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Yes, extracting it is worthwhile, but I&#x27;d put it in
+              <code>app/features/horses/ui/button/</code> rather than <code>app/shared/ui/</code>.
+              The only other similar button is Save on the edit page
+              (<code>edit-horse.route.tsx:79</code>), which is also in the horses feature.
+              <code>ASSUMPTIONS.md</code> keeps <code>app/shared/</code> for code used by two or
+              more features, and <code>shared/ui/</code> is still empty. It can move there once a
+              second feature needs it.
+            </p>
+            <p>The two buttons have already drifted apart:</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Save (edit page)</th>
+                    <th>Compare (list page)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Padding</td>
+                    <td><code>px-4 py-2</code></td>
+                    <td><code>px-2.5 py-1.5</code></td>
+                  </tr>
+                  <tr>
+                    <td>Disabled</td>
+                    <td><code>opacity-60</code></td>
+                    <td><code>opacity-40</code></td>
+                  </tr>
+                  <tr>
+                    <td>Dark mode hover</td>
+                    <td><code>blue-700</code></td>
+                    <td><code>blue-500</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>A shared component would make them consistent.</p>
+            <p>
+              One wrinkle: Compare is a link (<code>&lt;Link&gt;</code>) once two horses are
+              selected, not a <code>&lt;button&gt;</code>, so a <code>Button</code> alone
+              wouldn&#x27;t cover it. I&#x27;d suggest this shape:
+            </p>
+            <div class="code-block">
+              <div class="code-header">
+                <span>tsx</span><button type="button" class="copy-btn">Copy</button>
+              </div>
+              <pre><code>// features/horses/ui/button/button.tsx
+const VARIANTS = {
+  primary: &quot;bg-blue-700 text-white hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-700&quot;,
+  ghost: &quot;text-blue-700 hover:bg-blue-50 dark:text-blue-500 dark:hover:bg-gray-800&quot;,
+};
+const BASE = &quot;rounded-lg px-3 py-1.5 font-medium disabled:opacity-50&quot;;
+
+type Variant = keyof typeof VARIANTS;
+
+export function Button({ variant = &quot;primary&quot;, className = &quot;&quot;, ...props }:
+  ComponentProps&lt;&quot;button&quot;&gt; &amp; { variant?: Variant }) {
+  return &lt;button type=&quot;button&quot; className={`${BASE} ${VARIANTS[variant]} ${className}`} {...props} /&gt;;
+}
+
+export function ButtonLink({ variant = &quot;primary&quot;, className = &quot;&quot;, ...props }:
+  LinkProps &amp; { variant?: Variant }) {
+  return &lt;Link className={`${BASE} ${VARIANTS[variant]} ${className}`} {...props} /&gt;;
+}</code></pre>
+            </div>
+            <ul>
+              <li>
+                <strong>Compare bar:</strong> Clear becomes a ghost <code>Button</code>, disabled
+                Compare a primary <code>Button</code>, and enabled Compare a
+                <code>ButtonLink</code>.
+              </li>
+              <li>
+                <strong>Edit page:</strong> Save becomes
+                <code>&lt;Button type=&quot;submit&quot; disabled={…}&gt;</code>.
+              </li>
+              <li>
+                <strong>One size:</strong> this picks a single padding for both. Save would get
+                slightly smaller, or Compare slightly larger if you&#x27;d rather match Save&#x27;s
+                <code>px-4 py-2</code>.
+              </li>
+            </ul>
+            <p>Want me to apply it, and which size should both use?</p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>06:04 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>apply it in features/horses, use Save&#x27;s size</p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>06:06 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Fits on one line at 320px now. Committing, pushing and refreshing the PR&#x27;s
+              screenshots and video.
+            </p>
+            <p>
+              I&#x27;ve added <code>Button</code> and <code>ButtonLink</code> in
+              <code>app/features/horses/ui/button/button.tsx</code> and pushed it to PR #12 as
+              <code>e5787d3</code>. Save, Clear and Compare now use them.
+            </p>
+            <ul>
+              <li>
+                <strong>Variants:</strong> there are two, <code>primary</code> and
+                <code>ghost</code>. Both use Save&#x27;s size and its disabled and dark-mode hover
+                styles, so Compare now matches Save.
+              </li>
+              <li>
+                <strong>Where they&#x27;re used:</strong> Save on the edit page is a primary
+                <code>Button</code>, and Clear is a ghost <code>Button</code>. Compare is a disabled
+                <code>Button</code> until two horses are picked, then a <code>ButtonLink</code>.
+              </li>
+              <li>
+                <strong>Layout tweaks for the bigger buttons:</strong>
+                <ul>
+                  <li>
+                    The heading row now always reserves the buttons&#x27; height, so the list no
+                    longer shifts down when the bar appears.
+                  </li>
+                  <li>
+                    I reduced the gap between the bar&#x27;s items so &quot;2 of 2 selected&quot;
+                    still fits on one line at 320px.
+                  </li>
+                </ul>
+              </li>
+            </ul>
+            <p>
+              Typecheck, lint, 75 unit tests and all 18 end-to-end tests (Chromium and Firefox)
+              pass. I also refreshed the PR&#x27;s list screenshots and demo video.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>06:10 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              Do we really need this? It feels like we&#x27;re overcomplicating things for little
+              value <code>#12</code> <code>#12 compare-bar.tsx L17 to L22</code>
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>06:10 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>Simplifying the test harness too, since it only existed for the focus test.</p>
+            <p>
+              No, we don&#x27;t need it, so I removed it and pushed to PR #12 as
+              <code>6ec83cc</code>. When Clear disappears, keyboard focus has nowhere to go, but
+              Chrome and Firefox carry on from where the button was. The next Tab already lands on
+              the list&#x27;s first checkbox, which is what the code was forcing anyway.
+            </p>
+            <p>
+              <code>CompareBar</code> now just calls <code>onClear</code>. I also deleted the focus
+              test, simplified the remaining bar tests, and took the focus line out of the PR
+              description.
+            </p>
+            <p>
+              Typecheck and lint pass, along with the 74 unit tests and all 18 end-to-end tests
+              (Chromium and Firefox).
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>06:17 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              Isn&#x27;t there a test for this already in the CompareBar? <code>#12</code>
+              <code>#12 horse-list.test.tsx L63</code>
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>06:17 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>No, the two tests check different controls:</p>
+            <ul>
+              <li>
+                <strong><code>CompareBar</code> test:</strong> the
+                <strong>Compare button</strong> is disabled while only one horse is picked.
+              </li>
+              <li>
+                <strong>This <code>HorseList</code> test:</strong> once two are picked, the
+                <strong>other horses&#x27; checkboxes</strong> are disabled, while the two picked
+                ones stay enabled so they can still be unticked.
+              </li>
+            </ul>
+            <p>
+              The test that did repeat it was the end-to-end one: it checked that the third
+              horse&#x27;s checkbox becomes disabled. I removed that line, since this unit test
+              covers it more cheaply and also checks that the picked boxes stay usable. Pushed as
+              <code>ec5bc5e</code>; the comparison end-to-end tests pass in Chromium and Firefox.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>06:19 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              Should we extract the label and the table as well? We have similar components in other
+              places <code>#12</code> <code>#12 horse-comparison.tsx L9 to L15</code>
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>06:19 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>I&#x27;d leave both as they are. Neither is really repeated elsewhere:</p>
+            <ul>
+              <li>
+                <strong>Table:</strong> this is the only <code>&lt;table&gt;</code> in the app.
+              </li>
+              <li>
+                <strong>Label:</strong> <code>LABEL_CLASS</code> styles the row headers of this
+                table, so it&#x27;s specific to it. What does repeat is the muted text colour
+                <code>text-gray-600 dark:text-gray-300</code>, used in five places on different
+                elements (the horse page&#x27;s field labels, the table&#x27;s row headers, &quot;No
+                horses found&quot;, &quot;Page X of Y&quot; and &quot;X of 2 selected&quot;). A
+                component wrapping two colour classes would add indirection for little gain, the
+                same concern you raised about the focus handling.
+              </li>
+              <li>
+                <strong>Bordered box:</strong> the rounded border is the other repeated style. It
+                appears three times on different elements (the horse list, the horse page&#x27;s
+                details and the comparison table), and each also has its own layout classes, so a
+                wrapper component wouldn&#x27;t save much either.
+              </li>
+            </ul>
+            <p>
+              If the repeated colour bothers you, the lightweight fix is a theme colour in
+              <code>app.css</code> (for example <code>text-muted</code>) that switches for dark mode
+              by itself. That would turn those five places into one class with no new component.
+              I&#x27;d only do it if you want the colour centralised; otherwise it&#x27;s fine as it
+              is.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>06:30 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              leave it as is.<br />Shouldn&#x27;t app/features/horses/utils/selection.ts exist? Why
+              not move it to the file where it&#x27;s used?
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>06:31 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              I&#x27;d keep it, because it&#x27;s shared by four files across two routes, not one:
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Export</th>
+                    <th>Used by</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>MAX_SELECTED</code></td>
+                    <td>
+                      <code>list-horses.route.tsx</code> (via the reducer),
+                      <code>compare-horses.route.tsx</code> (rejects anything but exactly 2 ids),
+                      <code>HorseList</code> (disables the other checkboxes),
+                      <code>CompareBar</code> (&quot;X of 2&quot;, enabling Compare)
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><code>selectionReducer</code></td>
+                    <td><code>list-horses.route.tsx</code></td>
+                  </tr>
+                  <tr>
+                    <td><code>compareHref</code></td>
+                    <td><code>CompareBar</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              The reducer and <code>compareHref</code> each have a single user and could move there,
+              but that would leave <code>selection.ts</code> holding only <code>MAX_SELECTED</code>.
+              It would also split the comparison&#x27;s rules (the limit of two, how picks change,
+              the comparison URL) across three files.
+            </p>
+            <p>
+              The only way to remove the file is for the list route to own the limit and pass it
+              down as props, such as <code>canSelectMore</code> to <code>HorseList</code> and
+              <code>max</code> to <code>CompareBar</code>. The comparison route would still need the
+              number, so it would either import it from the list route or repeat the <code>2</code>.
+              I don&#x27;t think either is an improvement over one small shared file.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>06:43 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              My problem with the selection.ts on utils/ is that it makes me assume that it&#x27;s
+              being reused in more than one place. What if compare-horses use a route params (one
+              for each horse) instead of search params?
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>06:44 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Yes. With <code>/horses/compare/:firstId/:secondId</code> the route shape guarantees
+              exactly two ids, so the comparison route no longer needs <code>MAX_SELECTED</code>.
+              Once that&#x27;s gone, everything in <code>selection.ts</code> belongs to the list
+              page alone and can live there:
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Today</th>
+                    <th>After</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <code>/horses/compare?id=a&amp;id=b</code>, and the loader checks for exactly
+                      2 ids
+                    </td>
+                    <td>
+                      <code>/horses/compare/a/b</code>, and the loader only rejects
+                      <code>a === b</code> (404)
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <code>selectionReducer</code> and <code>MAX_SELECTED</code> in
+                      <code>utils/selection.ts</code>
+                    </td>
+                    <td>
+                      Both move into <code>list-horses.route.tsx</code> and aren&#x27;t exported
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><code>HorseList</code> imports <code>MAX_SELECTED</code></td>
+                    <td>
+                      <code>HorseList</code> gets a <code>canSelectMore</code> prop from the route
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <code>CompareBar</code> imports <code>MAX_SELECTED</code> and
+                      <code>compareHref</code>
+                    </td>
+                    <td>
+                      <code>CompareBar</code> gets a <code>max</code> prop from the route, and
+                      builds the link itself (<code>/horses/compare/${a}/${b}</code>)
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><code>utils/selection.ts</code> and its test</td>
+                    <td>Deleted</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p><strong>Tests:</strong></p>
+            <ul>
+              <li>
+                <strong>Reducer and compare-bar tests:</strong> I&#x27;d replace them with one
+                <code>list-horses.route.test.tsx</code> that renders the list page. It would tick
+                two horses, check that the Compare link uses them in the order picked, untick one
+                and click Clear. That tests the reducer through what the user does instead of
+                exporting it from the route module. The compare-bar tests would then be redundant,
+                so I&#x27;d remove them.
+              </li>
+              <li>
+                <strong>E2E:</strong> the Clear step would move out of it, since the new route test
+                covers it more cheaply. The rest stays as is: picks across pages, comparing, and
+                picks cleared after going back.
+              </li>
+            </ul>
+            <p><strong>Trade-offs:</strong></p>
+            <ul>
+              <li>
+                <strong>Old links:</strong> links with the old <code>?id=</code> format will 404.
+                The PR isn&#x27;t merged, so nobody has them yet.
+              </li>
+              <li>
+                <strong>URL shape:</strong> a URL with two path segments reads as &quot;horse A vs
+                horse B&quot; rather than a list of picks. That fits, since the comparison is always
+                exactly two horses.
+              </li>
+            </ul>
+            <p>Want me to apply it?</p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>06:49 UTC</span></div>
+          <div class="bubble-user prose"><p>yes, apply it</p></div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>06:50 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              All checks pass. Committing, pushing and updating the PR description&#x27;s URL
+              mentions.
+            </p>
+            <p>
+              The comparison URL is now <code>/horses/compare/:firstId/:secondId</code>, and
+              <code>utils/selection.ts</code> is gone. Pushed to PR #12 as <code>3c8ddf5</code>.
+            </p>
+            <ul>
+              <li>
+                <strong>Comparison page:</strong> it reads the two ids from the path and returns 404
+                if they&#x27;re the same or either horse doesn&#x27;t exist.
+              </li>
+              <li>
+                <strong>List page:</strong> the pick logic and the limit of two now live in
+                <code>list-horses.route.tsx</code> and aren&#x27;t exported. The route passes
+                <code>canSelectMore</code> to <code>HorseList</code> and <code>max</code> to
+                <code>CompareBar</code>.
+              </li>
+              <li><strong>Compare link:</strong> <code>CompareBar</code> builds it itself.</li>
+              <li>
+                <strong>Tests:</strong>
+                <ul>
+                  <li>
+                    I deleted the old selection and compare-bar tests and added
+                    <code>list-horses.route.test.tsx</code>. It picks horses, checks the Compare
+                    link keeps the order they were picked in, unticks one and clicks Clear.
+                  </li>
+                  <li>The Clear step moved out of the end-to-end test.</li>
+                  <li>
+                    Nothing tests the &quot;same horse twice&quot; 404; only unknown ids are covered
+                    end to end.
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <strong>Docs:</strong> I updated the URL in <code>ASSUMPTIONS.md</code> and the PR
+                description.
+              </li>
+            </ul>
+            <p>
+              Typecheck and lint pass, along with 73 unit tests and all 18 end-to-end tests
+              (Chromium and Firefox).
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>06:56 UTC</span></div>
+          <div class="bubble-user prose"><p>Should the stat-scale also be a util?</p></div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>06:56 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              By the rule we just used for <code>selection.ts</code>, no. Each function has one
+              user, and both are specific to the comparison:
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Function</th>
+                    <th>Only used by</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>statRange</code></td>
+                    <td>
+                      <code>compare-horses.route.tsx</code> (the loader works out each stat&#x27;s
+                      range across all horses)
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><code>barWidth</code>, <code>StatRange</code></td>
+                    <td><code>HorseComparison</code> (bar widths)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              <code>statRange</code> has to stay in the route, because it runs on the server over
+              the full herd, which the browser never receives. <code>barWidth</code> would move into
+              <code>horse-comparison.tsx</code>, and <code>HorseComparison</code> would export the
+              <code>StatRange</code> type as part of its props.
+            </p>
+            <p>Moving them changes how they&#x27;re tested:</p>
+            <ul>
+              <li>
+                <strong><code>statRange</code>:</strong> its test would become a loader test in
+                <code>compare-horses.route.test.tsx</code>. It would stub the backend the way
+                <code>edit-horse.route.test.tsx</code> does and check the returned ranges.
+                That&#x27;s arguably better, since it tests the route&#x27;s actual output.
+              </li>
+              <li>
+                <strong><code>barWidth</code>:</strong> its test would have to go through the
+                rendered component and read each bar&#x27;s inline <code>width</code> style. That
+                ties the test to how the bars are drawn, not just to the numbers.
+              </li>
+            </ul>
+            <p>
+              So moving it buys consistency with the rule, and costs one test that depends more on
+              the bars&#x27; styling. I&#x27;d still do it, so that <code>utils/</code> only holds
+              code used in more than one place, like <code>format-value</code> and
+              <code>paginate</code>. Want me to apply it?
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>07:02 UTC</span></div>
+          <div class="bubble-user prose"><p>yes, apply it</p></div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>07:03 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              I moved each stat helper next to its only user and deleted
+              <code>utils/stat-scale.ts</code>. It&#x27;s pushed to PR #12 as <code>483e164</code>.
+            </p>
+            <ul>
+              <li>
+                <strong>Comparison route:</strong> <code>statRange</code> is now a private function
+                in <code>compare-horses.route.tsx</code>.
+              </li>
+              <li>
+                <strong>Comparison table:</strong> <code>barWidth</code> and its minimum bar width
+                are private in <code>horse-comparison.tsx</code>, which now exports the
+                <code>StatRange</code> type with its props.
+              </li>
+              <li>
+                <strong>Tests:</strong>
+                <ul>
+                  <li>
+                    A new <code>compare-horses.route.test.ts</code> checks that the loader scales
+                    each stat across the whole herd, not just the two compared horses, and gives no
+                    range when no horse has a value. It also tests the &quot;same horse twice&quot;
+                    404 that wasn&#x27;t covered before.
+                  </li>
+                  <li>
+                    The comparison table test reads the drawn bar widths: the shortest bar is still
+                    visible, the tallest is full width, and equal values draw full bars.
+                  </li>
+                </ul>
+              </li>
+            </ul>
+            <p>
+              Typecheck and lint pass, along with 73 unit tests and all 18 end-to-end tests
+              (Chromium and Firefox).
+            </p>
+            <p>
+              One correction to what I said earlier: <code>paginate.ts</code> also has a single
+              user, the list page, so only <code>format-value</code> is really shared.
+              <code>paginate</code> and <code>horse-form-schema</code> came from main, so I left
+              them alone. Under the same rule they&#x27;d move too; I can do that in this PR or a
+              separate one.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>07:08 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              Are there any test that could be removed? Any test that violates the testing
+              instructions in AGENTS.md?
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>07:09 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Yes, three checks broke the &quot;no redundant tests&quot; rule in
+              <code>AGENTS.md</code>. I removed or merged them and pushed to PR #12 as
+              <code>a87b77d</code>.
+            </p>
+            <ul>
+              <li>
+                <strong><code>HorseList</code> disabled-checkbox test:</strong> this was the one
+                real problem.
+                <ul>
+                  <li>
+                    It passed <code>canSelectMore={false}</code> by hand, so it never checked that
+                    the list page actually works the flag out correctly.
+                  </li>
+                  <li>
+                    I moved those checks into the list page&#x27;s route test: after two picks, the
+                    third checkbox is disabled and the picked ones stay enabled. That covers the
+                    same behaviour and now also catches the list page passing the wrong flag.
+                  </li>
+                  <li>
+                    <code>horse-list.test.tsx</code> is back to main&#x27;s version apart from the
+                    new required props.
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <strong>End-to-end comparison URL check:</strong> the route test already checks the
+                Compare link, and the column headers prove the comparison page loaded.
+              </li>
+              <li>
+                <strong>End-to-end &quot;Height row is visible&quot; check:</strong> the comparison
+                table&#x27;s component test already checks every row.
+              </li>
+            </ul>
+            <p>
+              I found no tautological tests and no over-mocking. The remaining tests each catch
+              something no other test does:
+            </p>
+            <ul>
+              <li>the order of the picks and Clear;</li>
+              <li>ranges across all horses and the &quot;same horse twice&quot; 404;</li>
+              <li>the bar widths and the <code>-</code> cells;</li>
+              <li>
+                picks kept across pages and cleared after Back, which only the end-to-end test can
+                see;
+              </li>
+              <li>
+                the unknown-horse 404 end to end. A cheaper loader test could cover that 404, but it
+                matches the 404 test main&#x27;s horse page already has, so I left it.
+              </li>
+            </ul>
+            <p>
+              Typecheck and lint pass, along with 72 unit tests and all 18 end-to-end tests
+              (Chromium and Firefox).
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>07:10 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>start a multi-review and address valid findings</p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>07:11 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              I&#x27;ve started three reviewers on the branch: Review PR #12 (GPT Sol), Review PR
+              #12 (Opus) and Review PR #12 (Neon). They&#x27;re still running. Once all three
+              finish, I&#x27;ll go through their findings and fix the ones that hold up.
+            </p>
+            <p>
+              Opus is done with three findings. Waiting for GPT Sol and Neon before addressing
+              anything.
+            </p>
+            <p>GPT Sol is done too. Waiting for Neon.</p>
+            <p>
+              All three reviewers are done. Most findings hold up and some overlap; fixing them now.
+            </p>
+            <p>
+              Fixes are in and tests pass. I&#x27;m now checking them in the browser: no layout
+              shift on phones, the comparison table at narrow widths, and the focus ring.
+            </p>
+            <p>
+              All three reviewers finished (GPT Sol, Opus and Neon; none skipped). I fixed every
+              finding that held up and pushed the fixes to PR #12 as <code>f01a7ab</code>.
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Priority</th>
+                    <th>Finding</th>
+                    <th>Raised by</th>
+                    <th>Fix</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Medium</td>
+                    <td>
+                      A box ticked before the page had loaded its scripts looked checked but
+                      wasn&#x27;t counted, so the bar and the boxes disagreed.
+                    </td>
+                    <td>GPT Sol, Opus</td>
+                    <td>
+                      Checkboxes stay disabled until React has loaded. This also replaces the
+                      end-to-end test&#x27;s <code>networkidle</code> wait.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Medium</td>
+                    <td>
+                      On phones, the first pick pushed the whole list down 44px, so a quick second
+                      tap could untick the horse just picked.
+                    </td>
+                    <td>Opus</td>
+                    <td>
+                      The bar stays on the page while empty. The list no longer moves (measured
+                      0px).
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Medium</td>
+                    <td>Screen readers didn&#x27;t announce &quot;X of 2 selected&quot;.</td>
+                    <td>All three</td>
+                    <td>
+                      The count is now in an <code>&lt;output&gt;</code>, which screen readers
+                      announce as it changes.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Medium</td>
+                    <td>
+                      On narrow screens or with larger text, height and weight values overlapped the
+                      other horse&#x27;s column and got clipped.
+                    </td>
+                    <td>GPT Sol, Neon</td>
+                    <td>Values can now wrap. At 320px with text at 150%, nothing is clipped.</td>
+                  </tr>
+                  <tr>
+                    <td>Medium</td>
+                    <td>
+                      The list&#x27;s rounded border cut off keyboard focus outlines. This was a
+                      regression from main.
+                    </td>
+                    <td>Neon</td>
+                    <td>
+                      The first and last rows are rounded instead. The outline now shows on every
+                      side.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Medium</td>
+                    <td>
+                      The end-to-end test matched horses by name, so a parallel edit test renaming a
+                      horse could fail it.
+                    </td>
+                    <td>Neon, GPT Sol</td>
+                    <td>It now matches the horses&#x27; links, which contain their ids.</td>
+                  </tr>
+                  <tr>
+                    <td>Low</td>
+                    <td>Disabled buttons still changed colour on hover.</td>
+                    <td>Neon</td>
+                    <td>Hover styles now apply only to enabled buttons.</td>
+                  </tr>
+                  <tr>
+                    <td>Low</td>
+                    <td>
+                      <code>statRange</code> crashed with a stack overflow on a very large herd
+                      (150k horses).
+                    </td>
+                    <td>GPT Sol</td>
+                    <td>It now finds the minimum and maximum in one pass.</td>
+                  </tr>
+                  <tr>
+                    <td>Low</td>
+                    <td>Compared horses were typed as a list of any length.</td>
+                    <td>Neon</td>
+                    <td>
+                      The comparison route now returns a pair, and the table&#x27;s props require
+                      exactly two.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              One trade-off from keeping the bar on the page: below 640px wide there&#x27;s now an
+              empty row about 40px tall between &quot;Horses&quot; and the list until a horse is
+              picked. On desktop the bar sits beside the heading, so nothing changes there.
+            </p>
+            <p>
+              Nothing in jsdom tests the disabled-until-loaded checkboxes. The end-to-end test now
+              covers them: it no longer waits for scripts to load, so it would break if they came
+              back. Typecheck and lint pass, along with 72 unit tests and all 18 end-to-end tests
+              (Chromium and Firefox); the comparison end-to-end test also passed 20 repeated runs.
+            </p>
+          </div>
+        </article>
+      </section>
+      <nav class="pager" aria-label="Session navigation">
+        <a class="pager-card" href="./13-add-horse-detail-editing.html"
+          ><span class="pager-label">← Previous session</span
+          ><span class="pager-title">Add Horse Detail Editing</span></a
+        >
+        <a class="pager-card next" href="./15-skip-ci-jobs-without-impact.html"
+          ><span class="pager-label">Next session →</span
+          ><span class="pager-title">Skip CI Jobs Without Impact</span></a
+        >
+      </nav>
+    </main>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var saved = null;
+        try {
+          saved = localStorage.getItem("transcript-theme");
+        } catch (e) {}
+        if (saved === "dark" || saved === "light") root.setAttribute("data-theme", saved);
+
+        function currentTheme() {
+          var attr = root.getAttribute("data-theme");
+          if (attr === "dark" || attr === "light") return attr;
+          return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        }
+
+        function updateBtn() {
+          var btn = document.getElementById("theme-toggle");
+          if (!btn) return;
+          btn.textContent = currentTheme() === "dark" ? "Light" : "Dark";
+        }
+
+        document.addEventListener("click", function (e) {
+          var target = e.target;
+          if (target && target.id === "theme-toggle") {
+            var next = currentTheme() === "dark" ? "light" : "dark";
+            root.setAttribute("data-theme", next);
+            try {
+              localStorage.setItem("transcript-theme", next);
+            } catch (err) {}
+            updateBtn();
+            return;
+          }
+          if (target && target.classList && target.classList.contains("copy-btn")) {
+            var block = target.closest(".code-block");
+            var code = block && block.querySelector("pre code");
+            if (!code || !navigator.clipboard) return;
+            navigator.clipboard.writeText(code.textContent || "").then(function () {
+              var orig = target.textContent;
+              target.textContent = "Copied";
+              setTimeout(function () {
+                target.textContent = orig;
+              }, 1400);
+            });
+          }
+        });
+
+        updateBtn();
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1238 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>15 — Skip CI Jobs Without Impact · AI Session Transcript</title>
+    <style>
+      :root {
+        --bg: #f8f9fb;
+        --surface: #ffffff;
+        --surface-subtle: #f1f3f7;
+        --surface-hover: #eaeef5;
+        --border: #e4e7ee;
+        --border-strong: #d0d5e0;
+        --text: #14171f;
+        --text-secondary: #525b6d;
+        --text-muted: #768096;
+        --accent: #2563eb;
+        --accent-soft: #eff6ff;
+        --accent-border: #bfdbfe;
+        --user-bubble-bg: #2563eb;
+        --user-bubble-text: #ffffff;
+        --user-code-bg: rgba(255, 255, 255, 0.18);
+        --code-bg: #f4f6fa;
+        --code-block-bg: #141821;
+        --code-block-header: #1d2330;
+        --code-block-text: #e6edf7;
+        --badge-claude-bg: #fef3eb;
+        --badge-claude-text: #b45309;
+        --badge-claude-border: #fed7aa;
+        --badge-gemini-bg: #eef2ff;
+        --badge-gemini-text: #4338ca;
+        --badge-gemini-border: #c7d2fe;
+        --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+        --shadow-md: 0 4px 16px rgba(16, 24, 40, 0.06);
+        --radius: 14px;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0e1015;
+          --surface: #151821;
+          --surface-subtle: #1c202c;
+          --surface-hover: #232838;
+          --border: #252a38;
+          --border-strong: #343b4f;
+          --text: #edf0f7;
+          --text-secondary: #a5b0c4;
+          --text-muted: #78849b;
+          --accent: #60a5fa;
+          --accent-soft: rgba(59, 130, 246, 0.14);
+          --accent-border: rgba(96, 165, 250, 0.35);
+          --user-bubble-bg: #2563eb;
+          --user-bubble-text: #ffffff;
+          --user-code-bg: rgba(255, 255, 255, 0.18);
+          --code-bg: #1e2330;
+          --code-block-bg: #0b0d12;
+          --code-block-header: #141822;
+          --code-block-text: #e6edf7;
+          --badge-claude-bg: rgba(217, 119, 6, 0.15);
+          --badge-claude-text: #fbbf24;
+          --badge-claude-border: rgba(251, 191, 36, 0.3);
+          --badge-gemini-bg: rgba(99, 102, 241, 0.18);
+          --badge-gemini-text: #a5b4fc;
+          --badge-gemini-border: rgba(165, 180, 252, 0.3);
+          --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+          --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
+        }
+      }
+
+      :root[data-theme="dark"] {
+        --bg: #0e1015;
+        --surface: #151821;
+        --surface-subtle: #1c202c;
+        --surface-hover: #232838;
+        --border: #252a38;
+        --border-strong: #343b4f;
+        --text: #edf0f7;
+        --text-secondary: #a5b0c4;
+        --text-muted: #78849b;
+        --accent: #60a5fa;
+        --accent-soft: rgba(59, 130, 246, 0.14);
+        --accent-border: rgba(96, 165, 250, 0.35);
+        --user-bubble-bg: #2563eb;
+        --user-bubble-text: #ffffff;
+        --user-code-bg: rgba(255, 255, 255, 0.18);
+        --code-bg: #1e2330;
+        --code-block-bg: #0b0d12;
+        --code-block-header: #141822;
+        --code-block-text: #e6edf7;
+        --badge-claude-bg: rgba(217, 119, 6, 0.15);
+        --badge-claude-text: #fbbf24;
+        --badge-claude-border: rgba(251, 191, 36, 0.3);
+        --badge-gemini-bg: rgba(99, 102, 241, 0.18);
+        --badge-gemini-text: #a5b4fc;
+        --badge-gemini-border: rgba(165, 180, 252, 0.3);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+        font-size: 15px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      /* Sticky top bar */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: color-mix(in srgb, var(--surface) 88%, transparent);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar-inner {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      .back-link:hover {
+        background: var(--surface-subtle);
+        text-decoration: none;
+      }
+
+      .topbar-title {
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .session-pill {
+        font-size: 12px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--surface-subtle);
+        color: var(--text-secondary);
+        flex-shrink: 0;
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 32px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-secondary);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      .icon-btn:hover {
+        background: var(--surface-subtle);
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .icon-btn[aria-disabled="true"] {
+        opacity: 0.35;
+        pointer-events: none;
+      }
+
+      /* Badges */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 9px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 500;
+        border: 1px solid var(--border);
+        background: var(--surface-subtle);
+        color: var(--text-secondary);
+        white-space: nowrap;
+      }
+
+      .badge-claude {
+        background: var(--badge-claude-bg);
+        color: var(--badge-claude-text);
+        border-color: var(--badge-claude-border);
+      }
+
+      .badge-gemini {
+        background: var(--badge-gemini-bg);
+        color: var(--badge-gemini-text);
+        border-color: var(--badge-gemini-border);
+      }
+
+      .badge-pr {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-color: var(--accent-border);
+      }
+
+      .badge-pr:hover {
+        text-decoration: none;
+        filter: brightness(0.95);
+      }
+
+      /* Main chat container */
+      .container {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 28px 20px 64px;
+      }
+
+      .session-header {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px 22px;
+        margin-bottom: 28px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .session-header h1 {
+        margin: 0 0 12px;
+        font-size: 22px;
+        line-height: 1.3;
+        letter-spacing: -0.02em;
+      }
+
+      .meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      .meta-note {
+        margin: 12px 0 0;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      /* Chat messages */
+      .chat {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .msg {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .msg-user {
+        align-items: flex-end;
+      }
+
+      .msg-assistant {
+        align-items: stretch;
+      }
+
+      .msg-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .msg-user .msg-meta {
+        padding-right: 4px;
+      }
+
+      .avatar {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .avatar-claude {
+        background: var(--badge-claude-bg);
+        color: var(--badge-claude-text);
+        border: 1px solid var(--badge-claude-border);
+      }
+
+      .avatar-gemini {
+        background: var(--badge-gemini-bg);
+        color: var(--badge-gemini-text);
+        border: 1px solid var(--badge-gemini-border);
+      }
+
+      .role-name {
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .bubble-user {
+        max-width: min(82%, 660px);
+        background: var(--user-bubble-bg);
+        color: var(--user-bubble-text);
+        padding: 12px 16px;
+        border-radius: 18px 18px 4px 18px;
+        box-shadow: var(--shadow-sm);
+        overflow-wrap: anywhere;
+      }
+
+      .bubble-user a {
+        color: #ffffff;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      .bubble-user.prose code {
+        background: var(--user-code-bg);
+        color: #ffffff;
+      }
+
+      .bubble-user.prose pre {
+        background: rgba(0, 0, 0, 0.25);
+      }
+
+      .bubble-user.prose blockquote {
+        background: rgba(255, 255, 255, 0.16);
+        border-left-color: rgba(255, 255, 255, 0.8);
+        color: rgba(255, 255, 255, 0.96);
+      }
+
+      .bubble-assistant {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px 22px;
+        box-shadow: var(--shadow-sm);
+        overflow-wrap: anywhere;
+      }
+
+      /* Prose styling inside messages */
+      .prose > :first-child {
+        margin-top: 0;
+      }
+      .prose > :last-child {
+        margin-bottom: 0;
+      }
+
+      .prose p {
+        margin: 0 0 12px;
+      }
+
+      .prose h1,
+      .prose h2,
+      .prose h3,
+      .prose h4 {
+        margin: 20px 0 8px;
+        line-height: 1.35;
+        letter-spacing: -0.01em;
+      }
+
+      .prose h1 {
+        font-size: 19px;
+      }
+      .prose h2 {
+        font-size: 17px;
+      }
+      .prose h3 {
+        font-size: 15.5px;
+      }
+      .prose h4 {
+        font-size: 14.5px;
+      }
+
+      .prose ul,
+      .prose ol {
+        margin: 0 0 12px;
+        padding-left: 22px;
+      }
+
+      .prose li {
+        margin: 4px 0;
+      }
+
+      .prose li > ul,
+      .prose li > ol {
+        margin: 4px 0;
+      }
+
+      .prose hr {
+        border: 0;
+        border-top: 1px solid var(--border);
+        margin: 18px 0;
+      }
+
+      .prose blockquote {
+        margin: 12px 0;
+        padding: 8px 14px;
+        border-left: 3px solid var(--accent);
+        background: var(--surface-subtle);
+        border-radius: 0 8px 8px 0;
+        color: var(--text-secondary);
+      }
+
+      .prose blockquote > :first-child {
+        margin-top: 0;
+      }
+      .prose blockquote > :last-child {
+        margin-bottom: 0;
+      }
+
+      .prose code {
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 0.87em;
+        background: var(--code-bg);
+        padding: 2px 5px;
+        border-radius: 5px;
+      }
+
+      /* Code blocks */
+      .code-block {
+        margin: 14px 0;
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--code-block-bg);
+        border: 1px solid var(--border);
+      }
+
+      .code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 12px;
+        background: var(--code-block-header);
+        color: #94a3b8;
+        font-size: 12px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+
+      .copy-btn {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: #cbd5e1;
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      .copy-btn:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+      }
+
+      .code-block pre {
+        margin: 0;
+        padding: 12px 14px;
+        overflow-x: auto;
+        color: var(--code-block-text);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .code-block pre code {
+        background: transparent;
+        padding: 0;
+        font-size: inherit;
+        color: inherit;
+      }
+
+      /* Tables */
+      .table-wrap {
+        margin: 14px 0;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+
+      .prose table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+      }
+
+      .prose th,
+      .prose td {
+        padding: 8px 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+
+      .prose th {
+        background: var(--surface-subtle);
+        font-weight: 600;
+      }
+
+      .prose tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .omitted-note {
+        font-style: italic;
+        color: var(--text-muted);
+      }
+
+      .bubble-user .omitted-note {
+        color: rgba(255, 255, 255, 0.85);
+      }
+
+      /* Bottom session pager */
+      .pager {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 36px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+      }
+
+      .pager-card {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+      }
+
+      .pager-card:hover {
+        background: var(--surface-subtle);
+        text-decoration: none;
+      }
+
+      .pager-card.next {
+        text-align: right;
+        align-items: flex-end;
+      }
+
+      .pager-label {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .pager-title {
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      /* Index page */
+      .hero {
+        margin-bottom: 24px;
+      }
+
+      .hero h1 {
+        margin: 0 0 8px;
+        font-size: 26px;
+        letter-spacing: -0.025em;
+      }
+
+      .hero p {
+        margin: 0 0 12px;
+        color: var(--text-secondary);
+      }
+
+      .info-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 18px;
+        font-size: 13.5px;
+        color: var(--text-secondary);
+        margin-bottom: 20px;
+      }
+
+      .info-box ul {
+        margin: 6px 0 0;
+        padding-left: 18px;
+      }
+
+      .info-box li {
+        margin: 3px 0;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .search-input {
+        flex: 1;
+        min-width: 220px;
+        padding: 9px 13px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 14px;
+        font-family: inherit;
+      }
+
+      .search-input:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: -1px;
+      }
+
+      .session-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .session-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 18px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        box-shadow: var(--shadow-sm);
+        transition:
+          border-color 0.15s ease,
+          background 0.15s ease;
+      }
+
+      .session-card:hover {
+        border-color: var(--border-strong);
+        background: var(--surface-subtle);
+        text-decoration: none;
+      }
+
+      .session-card-main {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .session-card-top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+
+      .session-card-title {
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .session-card-preview {
+        font-size: 13px;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .session-card-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      @media (max-width: 640px) {
+        .topbar-title {
+          display: none;
+        }
+        .bubble-user {
+          max-width: 92%;
+        }
+        .bubble-assistant {
+          padding: 14px 16px;
+        }
+        .pager {
+          grid-template-columns: 1fr;
+        }
+        .session-card {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .session-card-meta {
+          justify-content: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <a class="back-link" href="./index.html">← All sessions</a>
+          <span class="session-pill">15 / 18</span>
+          <span class="topbar-title">Skip CI Jobs Without Impact</span>
+        </div>
+        <div class="topbar-right">
+          <a
+            class="icon-btn"
+            href="./14-horse-stats-comparison-ui.html"
+            title="Previous: Horse Stats Comparison UI"
+            >← Prev</a
+          >
+          <a
+            class="icon-btn"
+            href="./16-review-thread-trade-offs-and-corrections.html"
+            title="Next: Review Thread Trade-Offs and Corrections"
+            >Next →</a
+          >
+          <button type="button" id="theme-toggle" class="icon-btn">Dark</button>
+        </div>
+      </div>
+    </header>
+    <main class="container">
+      <section class="session-header">
+        <h1>15 — Skip CI Jobs Without Impact</h1>
+        <div class="meta-row">
+          <span class="badge badge-claude">claude-opus-5-5</span>
+          <a
+            class="badge badge-pr"
+            href="https://github.com/michelmattos/horse-app/pull/13"
+            target="_blank"
+            rel="noopener noreferrer"
+            >PR #13</a
+          >
+          <span class="badge">2026-11-29 23:46 UTC</span>
+          <span class="badge">branch: main</span>
+          <span class="badge">6 messages</span>
+        </div>
+        <p class="meta-note">
+          <strong>Delegated reviews omitted:</strong> 3 subagent runs (<code>claude-opus-5-5</code>,
+          <code>gemini-4-neon</code>, <code>gpt-6.2-sol</code>); findings are summarized in the
+          conversation below.
+        </p>
+      </section>
+      <section class="chat">
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>23:46 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              The CI jobs run even when there is no relevant change that would affect that job (like
+              running tests when a commit with only MD changes were pushed). Is there a way we could
+              avoid those expensive jobs from running when there is no impact to them? I want to
+              explore the options before doing any change
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>23:46 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Yes. One thing narrows the choice: your <code>Protect main</code> ruleset requires all
+              three checks (<code>Format, lint &amp; typecheck</code>, <code>Unit tests</code>,
+              <code>E2E tests</code>). So the obvious fix has a catch.
+            </p>
+            <h2>Options</h2>
+            <p>
+              <strong
+                >1. Filter the whole workflow with <code>paths</code> /
+                <code>paths-ignore</code>.</strong
+              >
+              This is the simplest, but it breaks merging for you. If the workflow doesn&#x27;t
+              trigger, the required checks are never reported. A docs-only PR then sits at
+              &quot;Expected — Waiting for status&quot; and can&#x27;t be merged without a bypass.
+              GitHub&#x27;s old workaround is a second &quot;skip&quot; workflow with the same job
+              names that always passes. It&#x27;s fragile because the two copies drift apart, so I
+              wouldn&#x27;t use it.
+            </p>
+            <p>
+              <strong
+                >2. Add a &quot;changes&quot; job and put an <code>if:</code> on each expensive job
+                (recommended).</strong
+              >
+              The workflow always triggers. A small first job works out what changed, using
+              <code>dorny/paths-filter</code> or a plain <code>git diff --name-only</code>. Each
+              heavy job then has <code>needs: changes</code> and
+              <code>if: needs.changes.outputs.code == &#x27;true&#x27;</code>. A job skipped by its
+              <code>if:</code> counts as passing for required checks, so docs-only PRs stay
+              mergeable. The cost is one job that runs for a few seconds per run. On push to
+              <code>main</code> it compares against the previous commit; on PRs it compares against
+              the base branch.
+            </p>
+            <p>
+              <strong
+                >3. Option 2 plus one &quot;CI passed&quot; job as the only required check.</strong
+              >
+              Add a final job with <code>needs: [checks, unit, e2e]</code> and
+              <code>if: always()</code>. It fails if any of them failed or was cancelled. The
+              ruleset then requires only that job, so renaming or adding jobs doesn&#x27;t mean
+              editing the ruleset. This is worth doing if you expect the job list to change.
+            </p>
+            <p>
+              <strong>4. Run only the tests a change affects.</strong> This saves time even on code
+              changes:
+            </p>
+            <ul>
+              <li>
+                <code>vitest run --changed origin/main</code> runs only tests that import changed
+                modules.
+              </li>
+              <li>
+                <code>playwright test --only-changed=origin/main</code> does the same for e2e.
+              </li>
+            </ul>
+            <p>
+              The downside is that changes to config, env or the API container
+              (<code>compose.yaml</code>) can be missed because they aren&#x27;t in the import
+              graph. Many teams use this on PRs and run the full suite on <code>main</code>.
+            </p>
+            <p>
+              <strong>5. Make the jobs cheaper.</strong> This doesn&#x27;t skip anything, but E2E is
+              clearly the costly job (<code>playwright.config.ts</code>):
+            </p>
+            <ul>
+              <li>
+                It runs <strong>3 browsers with <code>workers: 1</code></strong> and
+                <code>retries: 2</code>, with no browser caching.
+                <code>playwright install --with-deps</code> runs on every build.
+              </li>
+              <li>
+                Possible fixes: cache <code>~/.cache/ms-playwright</code>, split browsers across a
+                matrix or use <code>--shard</code>, raise CI workers, or run only Chromium on PRs
+                and all browsers on <code>main</code>.
+              </li>
+            </ul>
+            <h2>What a filter would cover</h2>
+            <p>
+              I&#x27;d skip only on known-safe files rather than list the files that matter. A
+              missed path then costs an unneeded run instead of a skipped check.
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Job</th>
+                    <th>Skip when only these changed</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Format, lint &amp; typecheck</td>
+                    <td>
+                      <code>.agents/**</code>, <code>.claude/**</code>. Keep it running for
+                      <code>.md</code>, because oxfmt checks Markdown too. This job is cheap anyway.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Unit tests</td>
+                    <td>
+                      <code>**/*.md</code>, <code>.agents/**</code>, <code>.claude/**</code>,
+                      <code>Dockerfile</code>, <code>compose.yaml</code>,
+                      <code>playwright.config.ts</code>, <code>**/*.e2e.ts</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>E2E tests</td>
+                    <td>
+                      <code>**/*.md</code>, <code>.agents/**</code>, <code>.claude/**</code>,
+                      <code>lint/**</code>, <code>**/*.test.ts(x)</code>, <code>vitest.*</code>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Changes to <code>.github/workflows/ci.yml</code> should always trigger everything.
+            </p>
+            <p>
+              My suggestion is option 2 with this table, plus option 3 if you want the ruleset
+              decoupled from job names. Option 5 is separate and probably saves the most on PRs that
+              do change code. Let me know which ones you want and I&#x27;ll draft the change.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>23:51 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              Create a new worktree and then implement option 4. Also run the full suite on main as
+              you mentioned
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>23:51 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Worktree is ready; I&#x27;m checking how Playwright&#x27;s
+              <code>--only-changed</code> decides which tests to run before I write the change.
+            </p>
+            <p>Now the edits.</p>
+            <p>
+              Both CI changes are written; I&#x27;m checking the E2E skip filter against sample file
+              lists before committing.
+            </p>
+            <p>
+              On PRs, CI now runs only the unit tests the diff affects, and skips E2E when no
+              changed file can affect the running app. Pushes to <code>main</code> still run both
+              suites in full. The changes are in the worktree at
+              <code>.claude/worktrees/ci-only-changed-tests</code> (branch
+              <code>worktree-ci-only-changed-tests</code>). Nothing is committed yet, and I
+              haven&#x27;t run the new workflow on GitHub Actions.
+            </p>
+            <p>
+              <strong>Unit tests</strong>
+              (<code>.claude/worktrees/ci-only-changed-tests/.github/workflows/ci.yml</code>,
+              <code>.claude/worktrees/ci-only-changed-tests/vitest.config.ts</code>)
+            </p>
+            <ul>
+              <li>
+                On PRs the job runs <code>vitest run --changed origin/&lt;base&gt;</code>. On
+                <code>main</code> it runs the whole suite.
+              </li>
+              <li>
+                The checkout now fetches full history so that comparison against the base branch
+                works.
+              </li>
+              <li>
+                <code>tsconfig.json</code> and <code>bun.lock</code> now force a full run, on top of
+                Vitest&#x27;s defaults (<code>package.json</code>, <code>vite</code>/<code
+                  >vitest</code
+                >
+                config). They affect every test without being imported, so
+                <code>--changed</code> can&#x27;t see them.
+              </li>
+              <li>
+                Tried locally:
+                <ul>
+                  <li>Editing <code>paginate.ts</code> ran 1 of 6 test files.</li>
+                  <li>Changing only <code>README.md</code> ran nothing and exited 0.</li>
+                  <li>Changing <code>vitest.setup.ts</code> or the config ran all 6.</li>
+                </ul>
+              </li>
+            </ul>
+            <p>
+              <strong>E2E tests</strong> (your choice: skip only when the app can&#x27;t be
+              affected)
+            </p>
+            <ul>
+              <li>
+                A new <code>Detect app changes</code> job compares the PR against its base. E2E is
+                skipped only if every changed file is one of:
+                <ul>
+                  <li>Markdown</li>
+                  <li><code>.agents/</code> or <code>.claude/</code></li>
+                  <li><code>lint/</code></li>
+                  <li><code>*.test.ts(x)</code></li>
+                  <li><code>vitest.config.ts</code> or <code>vitest.setup.ts</code></li>
+                  <li>the oxlint or oxfmt config</li>
+                </ul>
+              </li>
+              <li>
+                Anything else runs the full E2E suite: route files, <code>compose.yaml</code>,
+                <code>ci.yml</code>, files nobody thought to list. I tested the filter on sample
+                file lists and it sorted all of them correctly.
+              </li>
+              <li>
+                A job skipped this way still satisfies the required <code>E2E tests</code> check, so
+                docs-only PRs can still merge.
+              </li>
+            </ul>
+            <p>
+              Format check, lint and typecheck pass. The
+              <code>Format, lint &amp; typecheck</code> job is unchanged.
+            </p>
+            <p>
+              The new <code>Detect app changes</code> job adds a few seconds to every run. Want me
+              to commit and open a PR?
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>23:56 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>start a multi-review and address any findings then create and babysit a PR</p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>23:57 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              I&#x27;ve started three reviewers on the uncommitted CI changes: GPT Sol, Opus and
+              Neon. When all three finish, I&#x27;ll fix what they find, then open the PR and
+              babysit it.
+            </p>
+            <p>
+              GPT Sol is done with five findings. I&#x27;m waiting for Opus and Neon before changing
+              anything.
+            </p>
+            <p>
+              Opus is done: two findings, and both overlap with GPT Sol&#x27;s. I&#x27;m waiting for
+              Neon.
+            </p>
+            <p>All three reviews are in, and they overlap heavily. I&#x27;m applying the fixes.</p>
+            <p>
+              Every case comes out as intended, and a bad base ref now fails the step. Next I&#x27;m
+              checking the Vitest trigger and running the format, lint and typecheck checks.
+            </p>
+            <p>
+              Opened PR #13. I&#x27;m linking it and setting up the watch for CI and the Greptile
+              review.
+            </p>
+            <p>
+              I opened
+              <a
+                href="https://github.com/michelmattos/horse-app/pull/13"
+                target="_blank"
+                rel="noopener noreferrer"
+                >PR #13</a
+              >. The first CI run and the Greptile review are still pending, and I&#x27;m watching
+              the PR. I&#x27;ll fix any failures or review comments, and leave merging to you.
+            </p>
+            <p>
+              All three reviewers (GPT Sol, Opus, Neon) completed; none were skipped. Fixes for
+              their findings, highest priority first:
+            </p>
+            <ul>
+              <li>
+                <strong>A failed change check could skip E2E (all three, High).</strong> If
+                <code>git diff</code> errored, or the <code>Detect app changes</code> job failed,
+                E2E was skipped. GitHub counts a skipped required check as passing, so the PR could
+                merge untested. Now the diff runs as its own command, so an error fails the step.
+                E2E is skipped only when the detector explicitly says <code>app=false</code>.
+              </li>
+              <li>
+                <strong>Renamed files were missed (GPT Sol, Neon, Medium).</strong> Moving an E2E
+                spec into a skipped path showed only the new path. The diff now uses
+                <code>--no-renames</code>.
+              </li>
+              <li>
+                <strong>The comparison could drift (GPT Sol, Neon, Medium).</strong> The result
+                could change when <code>main</code> moved or a job was rerun. It&#x27;s now a
+                three-dot diff against the base branch, matching Vitest, with <code>--</code> so a
+                branch name can&#x27;t be read as a file path.
+              </li>
+              <li>
+                <strong>A Markdown file could hide a broken build (GPT Sol, High).</strong> Only
+                root-level <code>.md</code> files are skipped now, and only
+                <code>*.test.ts(x)</code> under <code>app/</code>.
+              </li>
+              <li>
+                <strong
+                  >Editing <code>ci.yml</code> ran no unit tests (all three, Medium/Low).</strong
+                >
+                <code>ci.yml</code> now forces a full unit run.
+              </li>
+            </ul>
+            <p>I re-ran the detector against simulated PRs:</p>
+            <ul>
+              <li><strong>Skip E2E:</strong> docs-only and unit-test-only PRs.</li>
+              <li>
+                <strong>Run E2E:</strong> app edits, <code>public/*.md</code>, a spec renamed to
+                <code>.md</code>, <code>ci.yml</code> edits, and pushes to <code>main</code>.
+              </li>
+              <li><strong>Fail the step:</strong> a bad base ref.</li>
+            </ul>
+            <p>Format, lint and typecheck pass.</p>
+            <p>
+              <code>pull_request_create</code> failed with &quot;No commits between main and
+              main&quot;, most likely because it looked at the main checkout rather than the
+              worktree. I opened the PR with <code>gh pr create</code> instead. The branch is still
+              named <code>worktree-ci-only-changed-tests</code>.
+            </p>
+            <p>
+              <a
+                href="https://github.com/michelmattos/horse-app/pull/13"
+                target="_blank"
+                rel="noopener noreferrer"
+                >PR #13</a
+              >
+              is ready to merge. All checks passed on <code>788817f</code>, there are no open review
+              comments, and I&#x27;ve stopped watching it. The merge is yours.
+            </p>
+            <ul>
+              <li>
+                <strong>CI behaved as intended for this PR.</strong> It changes
+                <code>ci.yml</code> and <code>vitest.config.ts</code>, so it should run everything.
+                The change check reported <code>app=true</code>, all 6 unit test files ran, and all
+                15 E2E tests passed.
+              </li>
+              <li><strong>Greptile</strong> gave it 5/5 with no issues.</li>
+            </ul>
+            <p>
+              The other path, a docs-only PR skipping E2E, hasn&#x27;t run on GitHub yet. Only my
+              local simulation covers it, so the first docs-only PR will be the real test.
+            </p>
+          </div>
+        </article>
+      </section>
+      <nav class="pager" aria-label="Session navigation">
+        <a class="pager-card" href="./14-horse-stats-comparison-ui.html"
+          ><span class="pager-label">← Previous session</span
+          ><span class="pager-title">Horse Stats Comparison UI</span></a
+        >
+        <a class="pager-card next" href="./16-review-thread-trade-offs-and-corrections.html"
+          ><span class="pager-label">Next session →</span
+          ><span class="pager-title">Review Thread Trade-Offs and Corrections</span></a
+        >
+      </nav>
+    </main>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var saved = null;
+        try {
+          saved = localStorage.getItem("transcript-theme");
+        } catch (e) {}
+        if (saved === "dark" || saved === "light") root.setAttribute("data-theme", saved);
+
+        function currentTheme() {
+          var attr = root.getAttribute("data-theme");
+          if (attr === "dark" || attr === "light") return attr;
+          return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        }
+
+        function updateBtn() {
+          var btn = document.getElementById("theme-toggle");
+          if (!btn) return;
+          btn.textContent = currentTheme() === "dark" ? "Light" : "Dark";
+        }
+
+        document.addEventListener("click", function (e) {
+          var target = e.target;
+          if (target && target.id === "theme-toggle") {
+            var next = currentTheme() === "dark" ? "light" : "dark";
+            root.setAttribute("data-theme", next);
+            try {
+              localStorage.setItem("transcript-theme", next);
+            } catch (err) {}
+            updateBtn();
+            return;
+          }
+          if (target && target.classList && target.classList.contains("copy-btn")) {
+            var block = target.closest(".code-block");
+            var code = block && block.querySelector("pre code");
+            if (!code || !navigator.clipboard) return;
+            navigator.clipboard.writeText(code.textContent || "").then(function () {
+              var orig = target.textContent;
+              target.textContent = "Copied";
+              setTimeout(function () {
+                target.textContent = orig;
+              }, 1400);
+            });
+          }
+        });
+
+        updateBtn();
+      })();
+    </script>
+  </body>
+</html>

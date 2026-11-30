@@ -1,0 +1,1592 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>09 — Create Cross-Agent PR Skill · AI Session Transcript</title>
+    <style>
+      :root {
+        --bg: #f8f9fb;
+        --surface: #ffffff;
+        --surface-subtle: #f1f3f7;
+        --surface-hover: #eaeef5;
+        --border: #e4e7ee;
+        --border-strong: #d0d5e0;
+        --text: #14171f;
+        --text-secondary: #525b6d;
+        --text-muted: #768096;
+        --accent: #2563eb;
+        --accent-soft: #eff6ff;
+        --accent-border: #bfdbfe;
+        --user-bubble-bg: #2563eb;
+        --user-bubble-text: #ffffff;
+        --user-code-bg: rgba(255, 255, 255, 0.18);
+        --code-bg: #f4f6fa;
+        --code-block-bg: #141821;
+        --code-block-header: #1d2330;
+        --code-block-text: #e6edf7;
+        --badge-claude-bg: #fef3eb;
+        --badge-claude-text: #b45309;
+        --badge-claude-border: #fed7aa;
+        --badge-gemini-bg: #eef2ff;
+        --badge-gemini-text: #4338ca;
+        --badge-gemini-border: #c7d2fe;
+        --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+        --shadow-md: 0 4px 16px rgba(16, 24, 40, 0.06);
+        --radius: 14px;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0e1015;
+          --surface: #151821;
+          --surface-subtle: #1c202c;
+          --surface-hover: #232838;
+          --border: #252a38;
+          --border-strong: #343b4f;
+          --text: #edf0f7;
+          --text-secondary: #a5b0c4;
+          --text-muted: #78849b;
+          --accent: #60a5fa;
+          --accent-soft: rgba(59, 130, 246, 0.14);
+          --accent-border: rgba(96, 165, 250, 0.35);
+          --user-bubble-bg: #2563eb;
+          --user-bubble-text: #ffffff;
+          --user-code-bg: rgba(255, 255, 255, 0.18);
+          --code-bg: #1e2330;
+          --code-block-bg: #0b0d12;
+          --code-block-header: #141822;
+          --code-block-text: #e6edf7;
+          --badge-claude-bg: rgba(217, 119, 6, 0.15);
+          --badge-claude-text: #fbbf24;
+          --badge-claude-border: rgba(251, 191, 36, 0.3);
+          --badge-gemini-bg: rgba(99, 102, 241, 0.18);
+          --badge-gemini-text: #a5b4fc;
+          --badge-gemini-border: rgba(165, 180, 252, 0.3);
+          --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+          --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
+        }
+      }
+
+      :root[data-theme="dark"] {
+        --bg: #0e1015;
+        --surface: #151821;
+        --surface-subtle: #1c202c;
+        --surface-hover: #232838;
+        --border: #252a38;
+        --border-strong: #343b4f;
+        --text: #edf0f7;
+        --text-secondary: #a5b0c4;
+        --text-muted: #78849b;
+        --accent: #60a5fa;
+        --accent-soft: rgba(59, 130, 246, 0.14);
+        --accent-border: rgba(96, 165, 250, 0.35);
+        --user-bubble-bg: #2563eb;
+        --user-bubble-text: #ffffff;
+        --user-code-bg: rgba(255, 255, 255, 0.18);
+        --code-bg: #1e2330;
+        --code-block-bg: #0b0d12;
+        --code-block-header: #141822;
+        --code-block-text: #e6edf7;
+        --badge-claude-bg: rgba(217, 119, 6, 0.15);
+        --badge-claude-text: #fbbf24;
+        --badge-claude-border: rgba(251, 191, 36, 0.3);
+        --badge-gemini-bg: rgba(99, 102, 241, 0.18);
+        --badge-gemini-text: #a5b4fc;
+        --badge-gemini-border: rgba(165, 180, 252, 0.3);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+        font-size: 15px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      /* Sticky top bar */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: color-mix(in srgb, var(--surface) 88%, transparent);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar-inner {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      .back-link:hover {
+        background: var(--surface-subtle);
+        text-decoration: none;
+      }
+
+      .topbar-title {
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .session-pill {
+        font-size: 12px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--surface-subtle);
+        color: var(--text-secondary);
+        flex-shrink: 0;
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 32px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-secondary);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      .icon-btn:hover {
+        background: var(--surface-subtle);
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .icon-btn[aria-disabled="true"] {
+        opacity: 0.35;
+        pointer-events: none;
+      }
+
+      /* Badges */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 9px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 500;
+        border: 1px solid var(--border);
+        background: var(--surface-subtle);
+        color: var(--text-secondary);
+        white-space: nowrap;
+      }
+
+      .badge-claude {
+        background: var(--badge-claude-bg);
+        color: var(--badge-claude-text);
+        border-color: var(--badge-claude-border);
+      }
+
+      .badge-gemini {
+        background: var(--badge-gemini-bg);
+        color: var(--badge-gemini-text);
+        border-color: var(--badge-gemini-border);
+      }
+
+      .badge-pr {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-color: var(--accent-border);
+      }
+
+      .badge-pr:hover {
+        text-decoration: none;
+        filter: brightness(0.95);
+      }
+
+      /* Main chat container */
+      .container {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 28px 20px 64px;
+      }
+
+      .session-header {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px 22px;
+        margin-bottom: 28px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .session-header h1 {
+        margin: 0 0 12px;
+        font-size: 22px;
+        line-height: 1.3;
+        letter-spacing: -0.02em;
+      }
+
+      .meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      .meta-note {
+        margin: 12px 0 0;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      /* Chat messages */
+      .chat {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .msg {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .msg-user {
+        align-items: flex-end;
+      }
+
+      .msg-assistant {
+        align-items: stretch;
+      }
+
+      .msg-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .msg-user .msg-meta {
+        padding-right: 4px;
+      }
+
+      .avatar {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .avatar-claude {
+        background: var(--badge-claude-bg);
+        color: var(--badge-claude-text);
+        border: 1px solid var(--badge-claude-border);
+      }
+
+      .avatar-gemini {
+        background: var(--badge-gemini-bg);
+        color: var(--badge-gemini-text);
+        border: 1px solid var(--badge-gemini-border);
+      }
+
+      .role-name {
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .bubble-user {
+        max-width: min(82%, 660px);
+        background: var(--user-bubble-bg);
+        color: var(--user-bubble-text);
+        padding: 12px 16px;
+        border-radius: 18px 18px 4px 18px;
+        box-shadow: var(--shadow-sm);
+        overflow-wrap: anywhere;
+      }
+
+      .bubble-user a {
+        color: #ffffff;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      .bubble-user.prose code {
+        background: var(--user-code-bg);
+        color: #ffffff;
+      }
+
+      .bubble-user.prose pre {
+        background: rgba(0, 0, 0, 0.25);
+      }
+
+      .bubble-user.prose blockquote {
+        background: rgba(255, 255, 255, 0.16);
+        border-left-color: rgba(255, 255, 255, 0.8);
+        color: rgba(255, 255, 255, 0.96);
+      }
+
+      .bubble-assistant {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px 22px;
+        box-shadow: var(--shadow-sm);
+        overflow-wrap: anywhere;
+      }
+
+      /* Prose styling inside messages */
+      .prose > :first-child {
+        margin-top: 0;
+      }
+      .prose > :last-child {
+        margin-bottom: 0;
+      }
+
+      .prose p {
+        margin: 0 0 12px;
+      }
+
+      .prose h1,
+      .prose h2,
+      .prose h3,
+      .prose h4 {
+        margin: 20px 0 8px;
+        line-height: 1.35;
+        letter-spacing: -0.01em;
+      }
+
+      .prose h1 {
+        font-size: 19px;
+      }
+      .prose h2 {
+        font-size: 17px;
+      }
+      .prose h3 {
+        font-size: 15.5px;
+      }
+      .prose h4 {
+        font-size: 14.5px;
+      }
+
+      .prose ul,
+      .prose ol {
+        margin: 0 0 12px;
+        padding-left: 22px;
+      }
+
+      .prose li {
+        margin: 4px 0;
+      }
+
+      .prose li > ul,
+      .prose li > ol {
+        margin: 4px 0;
+      }
+
+      .prose hr {
+        border: 0;
+        border-top: 1px solid var(--border);
+        margin: 18px 0;
+      }
+
+      .prose blockquote {
+        margin: 12px 0;
+        padding: 8px 14px;
+        border-left: 3px solid var(--accent);
+        background: var(--surface-subtle);
+        border-radius: 0 8px 8px 0;
+        color: var(--text-secondary);
+      }
+
+      .prose blockquote > :first-child {
+        margin-top: 0;
+      }
+      .prose blockquote > :last-child {
+        margin-bottom: 0;
+      }
+
+      .prose code {
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 0.87em;
+        background: var(--code-bg);
+        padding: 2px 5px;
+        border-radius: 5px;
+      }
+
+      /* Code blocks */
+      .code-block {
+        margin: 14px 0;
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--code-block-bg);
+        border: 1px solid var(--border);
+      }
+
+      .code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 12px;
+        background: var(--code-block-header);
+        color: #94a3b8;
+        font-size: 12px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+
+      .copy-btn {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: #cbd5e1;
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      .copy-btn:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+      }
+
+      .code-block pre {
+        margin: 0;
+        padding: 12px 14px;
+        overflow-x: auto;
+        color: var(--code-block-text);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .code-block pre code {
+        background: transparent;
+        padding: 0;
+        font-size: inherit;
+        color: inherit;
+      }
+
+      /* Tables */
+      .table-wrap {
+        margin: 14px 0;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+
+      .prose table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+      }
+
+      .prose th,
+      .prose td {
+        padding: 8px 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+
+      .prose th {
+        background: var(--surface-subtle);
+        font-weight: 600;
+      }
+
+      .prose tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .omitted-note {
+        font-style: italic;
+        color: var(--text-muted);
+      }
+
+      .bubble-user .omitted-note {
+        color: rgba(255, 255, 255, 0.85);
+      }
+
+      /* Bottom session pager */
+      .pager {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 36px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+      }
+
+      .pager-card {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+      }
+
+      .pager-card:hover {
+        background: var(--surface-subtle);
+        text-decoration: none;
+      }
+
+      .pager-card.next {
+        text-align: right;
+        align-items: flex-end;
+      }
+
+      .pager-label {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .pager-title {
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      /* Index page */
+      .hero {
+        margin-bottom: 24px;
+      }
+
+      .hero h1 {
+        margin: 0 0 8px;
+        font-size: 26px;
+        letter-spacing: -0.025em;
+      }
+
+      .hero p {
+        margin: 0 0 12px;
+        color: var(--text-secondary);
+      }
+
+      .info-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 18px;
+        font-size: 13.5px;
+        color: var(--text-secondary);
+        margin-bottom: 20px;
+      }
+
+      .info-box ul {
+        margin: 6px 0 0;
+        padding-left: 18px;
+      }
+
+      .info-box li {
+        margin: 3px 0;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .search-input {
+        flex: 1;
+        min-width: 220px;
+        padding: 9px 13px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 14px;
+        font-family: inherit;
+      }
+
+      .search-input:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: -1px;
+      }
+
+      .session-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .session-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 18px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        box-shadow: var(--shadow-sm);
+        transition:
+          border-color 0.15s ease,
+          background 0.15s ease;
+      }
+
+      .session-card:hover {
+        border-color: var(--border-strong);
+        background: var(--surface-subtle);
+        text-decoration: none;
+      }
+
+      .session-card-main {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .session-card-top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+
+      .session-card-title {
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .session-card-preview {
+        font-size: 13px;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .session-card-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      @media (max-width: 640px) {
+        .topbar-title {
+          display: none;
+        }
+        .bubble-user {
+          max-width: 92%;
+        }
+        .bubble-assistant {
+          padding: 14px 16px;
+        }
+        .pager {
+          grid-template-columns: 1fr;
+        }
+        .session-card {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .session-card-meta {
+          justify-content: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <a class="back-link" href="./index.html">← All sessions</a>
+          <span class="session-pill">09 / 18</span>
+          <span class="topbar-title">Create Cross-Agent PR Skill</span>
+        </div>
+        <div class="topbar-right">
+          <a
+            class="icon-btn"
+            href="./08-add-horse-detail-page.html"
+            title="Previous: Add Horse Detail Page"
+            >← Prev</a
+          >
+          <a class="icon-btn" href="./10-remove-home-feature.html" title="Next: Remove Home Feature"
+            >Next →</a
+          >
+          <button type="button" id="theme-toggle" class="icon-btn">Dark</button>
+        </div>
+      </div>
+    </header>
+    <main class="container">
+      <section class="session-header">
+        <h1>09 — Create Cross-Agent PR Skill</h1>
+        <div class="meta-row">
+          <span class="badge badge-gemini">gemini-4-neon</span>
+          <a
+            class="badge badge-pr"
+            href="https://github.com/michelmattos/horse-app/pull/7"
+            target="_blank"
+            rel="noopener noreferrer"
+            >PR #7</a
+          >
+          <span class="badge">2026-11-29 20:02 UTC</span>
+          <span class="badge">branch: feat/create-pr-skill</span>
+          <span class="badge">24 messages</span>
+        </div>
+      </section>
+      <section class="chat">
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>20:02 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              Create a skill for creating PRs. The skill should be triggered whenever the user asks
+              to create a PR. It should work on both codex and claude (check their documentation to
+              know the skill format and files). The skill should standardize the PR title and
+              description: the PR should explain why the change was necessary, how the solution
+              works and include evidences (screenshots and videos) that proof the solution works (it
+              should use <code>gh --attach</code> to upload the evidences). The PR description
+              should be concise, direct and read like it was written by human for human. Make sure
+              the skill is concise, direct, instructional, unambiguous and clear.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-gemini" aria-hidden="true">G</span
+            ><span class="role-name">gemini-4-neon</span><span>20:06 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>Created the <code>create-pr</code> skill for both Codex and Claude Code.</p>
+            <h3>Files Created</h3>
+            <ul>
+              <li>
+                <a
+                  href="https://github.com/michelmattos/horse-app/blob/main/.agents/skills/create-pr/SKILL.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >SKILL.md</a
+                >
+                — Core skill instructions following the Agent Skills format (<code>name</code> +
+                <code>description</code> YAML frontmatter and concise imperative workflow).
+              </li>
+              <li>
+                <a
+                  href="https://github.com/michelmattos/horse-app/blob/main/.agents/skills/create-pr/agents/openai.yaml"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >openai.yaml</a
+                >
+                — Optional Codex UI/policy metadata (<code>allow_implicit_invocation: true</code>;
+                safely ignored by Claude Code).
+              </li>
+            </ul>
+            <h3>Cross-Tool Compatibility</h3>
+            <ul>
+              <li>
+                <strong>Codex</strong> discovers the skill directly at
+                <code>.agents/skills/create-pr/SKILL.md</code> (implicit invocation enabled via
+                description + <code>openai.yaml</code>, or explicit <code>$create-pr</code>).
+              </li>
+              <li>
+                <strong>Claude Code</strong> discovers the same skill via the existing
+                <code>.claude/skills -&gt; ../.agents/skills</code> symlink at
+                <a
+                  href="https://github.com/michelmattos/horse-app/blob/main/.claude/skills/create-pr/SKILL.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >SKILL.md</a
+                >
+                (auto-invoked via <code>description</code>, or explicit <code>/create-pr</code>).
+              </li>
+            </ul>
+            <h3>What the Skill Standardizes</h3>
+            <ul>
+              <li>
+                <strong>Triggers</strong> whenever the user asks to create, open, draft, or submit a
+                PR / pull request.
+              </li>
+              <li>
+                <strong>Title</strong>: Imperative, sentence case, specific, under 72 characters,
+                matching repo prefix conventions only when already used.
+              </li>
+              <li>
+                <strong>Description</strong>: Concise, human-to-human <code>## Why</code>,
+                <code>## How</code>, and <code>## Evidence</code> template with explicit anti-fluff
+                guidelines.
+              </li>
+              <li>
+                <strong>Evidence via <code>gh --attach</code></strong
+                >: Stores temporary screenshots/videos outside git (e.g.
+                <code>/tmp/pr-evidence/</code>), references local paths inline in
+                <code>/tmp/pr-body.md</code> (Markdown image syntax for images, bare path on its own
+                line for videos), and passes repeatable <code>--attach</code> flags to
+                <code>gh pr create</code> so <code>gh</code> uploads media and rewrites links in
+                place.
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>20:28 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              About the skill description, be direct when the skill should be triggered. For this
+              skill, it should be &quot;Use when the user asks to create a PR&quot;.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-gemini" aria-hidden="true">G</span
+            ><span class="role-name">gemini-4-neon</span><span>20:29 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Updated the trigger phrase in
+              <a
+                href="https://github.com/michelmattos/horse-app/blob/main/.agents/skills/create-pr/SKILL.md#L3"
+                target="_blank"
+                rel="noopener noreferrer"
+                >SKILL.md:3</a
+              >
+              to:
+            </p>
+            <div class="code-block">
+              <div class="code-header">
+                <span>yaml</span><button type="button" class="copy-btn">Copy</button>
+              </div>
+              <pre><code>description: Create a GitHub pull request with a standardized title, concise human-written description (why, how, and visual evidence), and media uploaded via gh --attach. Use when the user asks to create a PR.</code></pre>
+            </div>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>20:53 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              Put exactly what I told for the skill description. Also update the yaml file.<br />About
+              PR title, it should follow conventional commits standard.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-gemini" aria-hidden="true">G</span
+            ><span class="role-name">gemini-4-neon</span><span>20:53 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>Updated both files:</p>
+            <ul>
+              <li>
+                <a
+                  href="https://github.com/michelmattos/horse-app/blob/main/.agents/skills/create-pr/SKILL.md#L3"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >SKILL.md:3</a
+                >
+                — Set <code>description</code> to
+                <code>Use when the user asks to create a PR</code>.
+              </li>
+              <li>
+                <a
+                  href="https://github.com/michelmattos/horse-app/blob/main/.agents/skills/create-pr/agents/openai.yaml#L3"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >openai.yaml:3</a
+                >
+                — Set <code>short_description</code> to
+                <code>&quot;Use when the user asks to create a PR&quot;</code>.
+              </li>
+              <li>
+                <a
+                  href="https://github.com/michelmattos/horse-app/blob/main/.agents/skills/create-pr/SKILL.md#L46-L51"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >SKILL.md:46-51</a
+                >
+                — Updated <strong>Title Rules</strong> to require Conventional Commits (<code
+                  >&lt;type&gt;(&lt;optional scope&gt;): &lt;description&gt;</code
+                >, <code>!</code> for breaking changes, imperative lowercase description, under 72
+                characters).
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>20:55 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              Can you make the skill more concise? Are there anything that an AI agent would be able
+              to easily figure out even if we don&#x27;t specify it in the skill?
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-gemini" aria-hidden="true">G</span
+            ><span class="role-name">gemini-4-neon</span><span>20:55 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Trimmed
+              <a
+                href="https://github.com/michelmattos/horse-app/blob/main/.agents/skills/create-pr/SKILL.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                >SKILL.md</a
+              >
+              from 84 lines down to 42 lines.
+            </p>
+            <h3>Removed (agents already figure these out)</h3>
+            <ul>
+              <li>
+                <strong>Git mechanics</strong>: checking <code>git status</code> /
+                <code>git log</code> / <code>git diff</code>, asking before committing, and pushing
+                the branch.
+              </li>
+              <li>
+                <strong>Standard <code>gh pr create</code> CLI usage</strong>: <code>--title</code>,
+                <code>--body-file</code>, <code>--draft</code>, <code>--base</code>,
+                <code>gh pr edit</code>, and returning the PR URL.
+              </li>
+              <li>
+                <strong>Conventional Commits details</strong>: the list of commit types, imperative
+                mood, <code>!</code> breaking-change syntax, and examples.
+              </li>
+              <li>
+                <strong>File format trivia</strong>: supported extensions (<code>.png</code>,
+                <code>.mp4</code>, etc.), the 50-file limit, and redundant command/rule repetition.
+              </li>
+            </ul>
+            <h3>Kept (opinionated standards &amp; non-obvious behavior)</h3>
+            <ul>
+              <li>
+                <strong>PR conventions</strong>: Conventional Commits title (&lt;72 chars, no
+                period) and the exact <code>## Why</code> / <code>## How</code> /
+                <code>## Evidence</code> template.
+              </li>
+              <li>
+                <strong>Anti-AI-slop rules</strong>: overrides models&#x27; default tendency toward
+                filler openers, hype adjectives, emoji headers, and file-by-file diff narration.
+              </li>
+              <li>
+                <strong>Evidence hygiene</strong>: storing temporary media outside git
+                (<code>/tmp/...</code>) and the fallback when a change has no visual surface.
+              </li>
+              <li>
+                <strong><code>gh --attach</code> quirks</strong> (introduced in
+                <code>gh</code> v2.99.0, so models may not know them reliably): matching local paths
+                for in-place rewriting, bare paths for videos vs <code>![alt](path)</code> for
+                images, no <code>#alt</code> on videos, and failing loudly instead of dropping
+                evidence if <code>gh</code> is too old.
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>21:21 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              Now create another skill to babysit a PR. It should watch the PR until all the checks
+              pass and greptile approves it. If there are any issues or PR comments then it should
+              address them while avoiding scope creep.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-gemini" aria-hidden="true">G</span
+            ><span class="role-name">gemini-4-neon</span><span>21:22 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Created the <code>babysit-pr</code> skill for both Codex and Claude Code
+              (automatically exposed via <code>.claude/skills -&gt; ../.agents/skills</code>):
+            </p>
+            <ul>
+              <li>
+                <a
+                  href="https://github.com/michelmattos/horse-app/blob/main/.agents/skills/babysit-pr/SKILL.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >SKILL.md</a
+                >
+                — <code>description: Use when the user asks to babysit a PR</code>.
+              </li>
+              <li>
+                <a
+                  href="https://github.com/michelmattos/horse-app/blob/main/.agents/skills/babysit-pr/agents/openai.yaml"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >openai.yaml</a
+                >
+                — Codex metadata with <code>allow_implicit_invocation: true</code>.
+              </li>
+            </ul>
+            <h3>What It Enforces</h3>
+            <ul>
+              <li>
+                <strong>Exit criteria on current <code>HEAD</code></strong
+                >: all CI checks green, <code>greptile-apps[bot]</code> <code>APPROVED</code> on
+                <code>HEAD</code>, and all PR/review comments addressed (with explicit escalation if
+                blocked or if Greptile finishes without approving and leaves nothing actionable).
+              </li>
+              <li>
+                <strong>Watch loop</strong>: waits/polls until checks and Greptile complete,
+                triggers <code>@greptileai review</code> (or
+                <code>@greptileai review this draft</code>) if Greptile doesn&#x27;t auto-re-review
+                after new commits, and re-runs the loop on every push.
+              </li>
+              <li>
+                <strong>Feedback triage &amp; anti-scope-creep</strong>: fixes failing checks and
+                valid in-scope comments minimally without weakening tests/lint, pushes back on false
+                positives, declines out-of-scope requests (noting them as follow-ups), and avoids
+                unrequested merges or force-pushes.
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>21:38 UTC</span></div>
+          <div class="bubble-user prose">
+            <p><code>SKILL.md L24</code></p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-gemini" aria-hidden="true">G</span
+            ><span class="role-name">gemini-4-neon</span><span>21:38 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Updated
+              <a
+                href="https://github.com/michelmattos/horse-app/blob/main/.agents/skills/babysit-pr/SKILL.md#L10-L25"
+                target="_blank"
+                rel="noopener noreferrer"
+                >SKILL.md:10-25</a
+              >:
+            </p>
+            <ul>
+              <li>
+                <strong>Watch Loop</strong>: Explicitly forbids retriggering Greptile (<code
+                  >@greptileai review</code
+                >) since it costs credits, and clarifies that after pushing new commits the agent
+                shouldn&#x27;t wait on another Greptile review unless the user directly retriggers
+                it.
+              </li>
+              <li>
+                <strong>Exit Criteria</strong>: Aligned so the loop finishes once CI passes on
+                <code>HEAD</code> and Greptile&#x27;s initial review (plus any user-triggered
+                re-review) has either approved or had all its comments addressed.
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>21:51 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              Now create a skill for when the user asks for a multi-review. This skill should
+              trigger a review of the current branch/PR/uncommitted changes using GPT Sol, Opus and
+              Neon (all on xhigh) delegates. If any of those models cannot be triggered due to usage
+              limits then just ignore that model but report to the user. The reviewers should review
+              the code changes for both issues and potential code improvements (only if it&#x27;s a
+              real improvement and avoids scope creep). For any issues found, those reviewers need
+              to first prove they&#x27;re real by running them so only real issues get reported.
+              Each reviewer should report a list of findings that includes what the
+              issue/improvement is, why they&#x27;re a problem or why we should implement the
+              improvement, any point to the files/line numbers related to this finding and a
+              high/medium/low importance score.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-gemini" aria-hidden="true">G</span
+            ><span class="role-name">gemini-4-neon</span><span>21:52 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Created the <code>multi-review</code> skill for both Codex and Claude Code (exposed
+              via <code>.claude/skills -&gt; ../.agents/skills</code>):
+            </p>
+            <ul>
+              <li>
+                <a
+                  href="https://github.com/michelmattos/horse-app/blob/main/.agents/skills/multi-review/SKILL.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >SKILL.md</a
+                >
+                — <code>description: Use when the user asks for a multi-review</code>.
+              </li>
+              <li>
+                <a
+                  href="https://github.com/michelmattos/horse-app/blob/main/.agents/skills/multi-review/agents/openai.yaml"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >openai.yaml</a
+                >
+                — Codex metadata with <code>allow_implicit_invocation: true</code>.
+              </li>
+            </ul>
+            <h3>What It Enforces</h3>
+            <ul>
+              <li>
+                <strong>Delegates on <code>xhigh</code></strong
+                >: Resolves the latest model ID and <code>xhigh</code> option via
+                <code>orchestrator_capabilities</code> for <strong>GPT Sol</strong> (<code
+                  >reasoningEffort: &quot;xhigh&quot;</code
+                >), <strong>Opus</strong> (<code>effort: &quot;xhigh&quot;</code>), and
+                <strong>Neon</strong> (<code>thought_level: &quot;xhigh&quot;</code>), and launches
+                them in parallel over the current branch, PR, or uncommitted changes.
+              </li>
+              <li>
+                <strong>Usage limits</strong>: Skips any model blocked by usage/rate/quota limits
+                without substituting another and explicitly reports skipped models to the user.
+              </li>
+              <li>
+                <strong>Verified findings &amp; no scope creep</strong>: Looks for real issues and
+                genuine, tightly scoped code improvements only; requires reviewers to prove every
+                issue by running it (using <code>/tmp</code> for temporary repro scripts so parallel
+                delegates don&#x27;t dirty tracked files).
+              </li>
+              <li>
+                <strong>Standardized output</strong>: Reports findings ordered <code>High</code> →
+                <code>Medium</code> → <code>Low</code>, each with <strong>Type</strong>,
+                <strong>Importance</strong>, <strong>Location</strong> (files and line numbers),
+                <strong>What</strong>, and <strong>Why</strong> (including execution proof for
+                issues).
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>22:00 UTC</span></div>
+          <div class="bubble-user prose">
+            <p><code>SKILL.md L31</code></p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-gemini" aria-hidden="true">G</span
+            ><span class="role-name">gemini-4-neon</span><span>22:00 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              <code>Importance</code> works, but <strong><code>Priority</code></strong> is usually
+              clearer here:
+            </p>
+            <ul>
+              <li>
+                <strong><code>Priority</code></strong> (<code>High</code> / <code>Medium</code> /
+                <code>Low</code>) fits both <strong>issues</strong> and
+                <strong>improvements</strong> naturally and tells you how urgently to act on a
+                finding (whereas <code>Severity</code> sounds awkward on improvements, and
+                <code>Importance</code> is a bit vaguer).
+              </li>
+              <li>
+                <strong><code>Impact</code></strong> (<code>High</code> / <code>Medium</code> /
+                <code>Low</code>) is another option if you&#x27;d rather measure effect size than
+                urgency, though <code>Priority</code> is more actionable in a code review.
+              </li>
+            </ul>
+            <p>
+              If you&#x27;d like, I can switch <code>Importance</code> to <code>Priority</code> in
+              <a
+                href="https://github.com/michelmattos/horse-app/blob/main/.agents/skills/multi-review/SKILL.md#L31"
+                target="_blank"
+                rel="noopener noreferrer"
+                >SKILL.md:31</a
+              >
+              (and in the Reporting Results section).
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>22:01 UTC</span></div>
+          <div class="bubble-user prose"><p>Yeah, change to priority</p></div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-gemini" aria-hidden="true">G</span
+            ><span class="role-name">gemini-4-neon</span><span>22:01 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Updated <code>Importance</code> to <code>Priority</code> in
+              <a
+                href="https://github.com/michelmattos/horse-app/blob/main/.agents/skills/multi-review/SKILL.md#L31-L40"
+                target="_blank"
+                rel="noopener noreferrer"
+                >SKILL.md:31-40</a
+              >.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>22:03 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              Find a past thread where I asked to remove any unnecessary comments in the codebase.
+              Then propose an instruction that we could add to the AGENTS.md to avoid future agents
+              from adding them.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-gemini" aria-hidden="true">G</span
+            ><span class="role-name">gemini-4-neon</span><span>22:04 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Found it in <a href="./06-add-paginated-horse-list.html">Add Paginated Horse List</a>.
+            </p>
+            <h3>What Happened There</h3>
+            <p>
+              You asked to remove all unnecessary comments, which stripped five comments that simply
+              restated the code right next to them:
+            </p>
+            <ul>
+              <li>
+                Two comments in
+                <a
+                  href="https://github.com/michelmattos/horse-app/blob/main/app/features/horses/list-horses.route.tsx"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >list-horses.route.tsx</a
+                >
+                narrating what the loader and redirect block already visibly did.
+              </li>
+              <li>
+                One comment in
+                <a
+                  href="https://github.com/michelmattos/horse-app/blob/main/app/features/horses/services/horse/horse.server.ts"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >horse.server.ts</a
+                >
+                restating the <code>console.error</code> + 500 response.
+              </li>
+              <li>
+                Two JSDoc comments in
+                <a
+                  href="https://github.com/michelmattos/horse-app/blob/main/app/features/horses/utils/paginate.ts"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >paginate.ts</a
+                >
+                paraphrasing a field (<code>page</code>) and the 4-line
+                <code>pageParamSchema</code> Zod definition.
+              </li>
+            </ul>
+            <p>
+              Only comments explaining non-obvious gotchas or invariants were kept (e.g., why
+              <code>args.url</code> and <code>url.pathname</code> are required for React Router
+              client-navigation redirects, and why the e2e test intentionally asserts loosely).
+            </p>
+            <h3>
+              Proposed Addition to
+              <a
+                href="https://github.com/michelmattos/horse-app/blob/main/AGENTS.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                >AGENTS.md</a
+              >
+            </h3>
+            <p>Matching the concise, rule-based style of <code># Testing</code>:</p>
+            <div class="code-block">
+              <div class="code-header">
+                <span>markdown</span><button type="button" class="copy-btn">Copy</button>
+              </div>
+              <pre><code># Comments
+
+1. Do not write comments or JSDoc that restate what the code, types, or schemas already express (no control-flow narration or paraphrasing obvious fields/functions).
+2. Only add a comment for non-obvious context that cannot be read from the code—such as framework/runtime gotchas, subtle invariants, or why a deliberate constraint exists. If deleting the comment wouldn&#x27;t risk someone misunderstanding or breaking the code, don&#x27;t write it.</code></pre>
+            </div>
+            <p>
+              Want me to add this to
+              <a
+                href="https://github.com/michelmattos/horse-app/blob/main/AGENTS.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                >AGENTS.md</a
+              >
+              as-is, or adjust the wording first?
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>22:05 UTC</span></div>
+          <div class="bubble-user prose"><p>Yes</p></div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-gemini" aria-hidden="true">G</span
+            ><span class="role-name">gemini-4-neon</span><span>22:06 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Added the <code># Comments</code> section to
+              <a
+                href="https://github.com/michelmattos/horse-app/blob/main/AGENTS.md#L11-L14"
+                target="_blank"
+                rel="noopener noreferrer"
+                >AGENTS.md:11-14</a
+              >.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>22:07 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              Now rebase this branch on latest main then look though the codebase and remove any
+              unnecessary comments. Once you&#x27;re done, create a PR
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-gemini" aria-hidden="true">G</span
+            ><span class="role-name">gemini-4-neon</span><span>22:12 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Rebased <code>feat/create-pr-skill</code> onto latest <code>origin/main</code>,
+              cleaned up unnecessary comments across the codebase, verified all checks, and opened
+              the PR:
+            </p>
+            <p>
+              <strong>PR:</strong>
+              <a
+                href="https://github.com/michelmattos/horse-app/pull/7"
+                target="_blank"
+                rel="noopener noreferrer"
+                >https://github.com/michelmattos/horse-app/pull/7</a
+              >
+            </p>
+            <h3>Summary</h3>
+            <ul>
+              <li>
+                <strong>Rebase</strong>: Cleanly rebased all commits onto latest
+                <code>origin/main</code>.
+              </li>
+              <li>
+                <strong>Comment cleanup</strong> (<code>d1d664f</code>, 8 files, -30 lines): Removed
+                comments and JSDoc that restated code, types, schemas, or boilerplate in:
+                <ul>
+                  <li>
+                    <a
+                      href="https://github.com/michelmattos/horse-app/blob/main/app/features/horses/utils/format-value.ts"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >format-value.ts</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      href="https://github.com/michelmattos/horse-app/blob/main/app/features/horses/services/horse/horse.server.test.ts"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >horse.server.test.ts</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      href="https://github.com/michelmattos/horse-app/blob/main/app/shared/utils/env.server.ts"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >env.server.ts</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      href="https://github.com/michelmattos/horse-app/blob/main/lint/architecture-plugin.js"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >architecture-plugin.js</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      href="https://github.com/michelmattos/horse-app/blob/main/lint/architecture-plugin.test.ts"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >architecture-plugin.test.ts</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      href="https://github.com/michelmattos/horse-app/blob/main/playwright.config.ts"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >playwright.config.ts</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      href="https://github.com/michelmattos/horse-app/blob/main/react-router.config.ts"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >react-router.config.ts</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      href="https://github.com/michelmattos/horse-app/blob/main/compose.yaml"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >compose.yaml</a
+                    >
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <strong>Kept</strong>: Comments documenting real framework/runtime/API gotchas or
+                invariants (React Router <code>.data</code> redirects, backend nullable/400/unit
+                quirks, Vite <code>loadEnv</code>, Vitest setup/config,
+                <code>/dev/tcp</code> healthcheck, Node for oxlint JS plugins, e2e data constraints,
+                and <code>@vitest-environment node</code>).
+              </li>
+              <li>
+                <strong>Verification</strong>: <code>bun run fmt:check</code>,
+                <code>bun run lint</code>, <code>bun run typecheck</code>, and
+                <code>bun run test:run</code> (7 files, 56 tests) all passed.
+              </li>
+            </ul>
+          </div>
+        </article>
+      </section>
+      <nav class="pager" aria-label="Session navigation">
+        <a class="pager-card" href="./08-add-horse-detail-page.html"
+          ><span class="pager-label">← Previous session</span
+          ><span class="pager-title">Add Horse Detail Page</span></a
+        >
+        <a class="pager-card next" href="./10-remove-home-feature.html"
+          ><span class="pager-label">Next session →</span
+          ><span class="pager-title">Remove Home Feature</span></a
+        >
+      </nav>
+    </main>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var saved = null;
+        try {
+          saved = localStorage.getItem("transcript-theme");
+        } catch (e) {}
+        if (saved === "dark" || saved === "light") root.setAttribute("data-theme", saved);
+
+        function currentTheme() {
+          var attr = root.getAttribute("data-theme");
+          if (attr === "dark" || attr === "light") return attr;
+          return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        }
+
+        function updateBtn() {
+          var btn = document.getElementById("theme-toggle");
+          if (!btn) return;
+          btn.textContent = currentTheme() === "dark" ? "Light" : "Dark";
+        }
+
+        document.addEventListener("click", function (e) {
+          var target = e.target;
+          if (target && target.id === "theme-toggle") {
+            var next = currentTheme() === "dark" ? "light" : "dark";
+            root.setAttribute("data-theme", next);
+            try {
+              localStorage.setItem("transcript-theme", next);
+            } catch (err) {}
+            updateBtn();
+            return;
+          }
+          if (target && target.classList && target.classList.contains("copy-btn")) {
+            var block = target.closest(".code-block");
+            var code = block && block.querySelector("pre code");
+            if (!code || !navigator.clipboard) return;
+            navigator.clipboard.writeText(code.textContent || "").then(function () {
+              var orig = target.textContent;
+              target.textContent = "Copied";
+              setTimeout(function () {
+                target.textContent = orig;
+              }, 1400);
+            });
+          }
+        });
+
+        updateBtn();
+      })();
+    </script>
+  </body>
+</html>

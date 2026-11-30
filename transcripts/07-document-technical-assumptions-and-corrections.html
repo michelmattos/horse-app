@@ -1,0 +1,1107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>07 — Document Technical Assumptions and Corrections · AI Session Transcript</title>
+    <style>
+      :root {
+        --bg: #f8f9fb;
+        --surface: #ffffff;
+        --surface-subtle: #f1f3f7;
+        --surface-hover: #eaeef5;
+        --border: #e4e7ee;
+        --border-strong: #d0d5e0;
+        --text: #14171f;
+        --text-secondary: #525b6d;
+        --text-muted: #768096;
+        --accent: #2563eb;
+        --accent-soft: #eff6ff;
+        --accent-border: #bfdbfe;
+        --user-bubble-bg: #2563eb;
+        --user-bubble-text: #ffffff;
+        --user-code-bg: rgba(255, 255, 255, 0.18);
+        --code-bg: #f4f6fa;
+        --code-block-bg: #141821;
+        --code-block-header: #1d2330;
+        --code-block-text: #e6edf7;
+        --badge-claude-bg: #fef3eb;
+        --badge-claude-text: #b45309;
+        --badge-claude-border: #fed7aa;
+        --badge-gemini-bg: #eef2ff;
+        --badge-gemini-text: #4338ca;
+        --badge-gemini-border: #c7d2fe;
+        --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+        --shadow-md: 0 4px 16px rgba(16, 24, 40, 0.06);
+        --radius: 14px;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0e1015;
+          --surface: #151821;
+          --surface-subtle: #1c202c;
+          --surface-hover: #232838;
+          --border: #252a38;
+          --border-strong: #343b4f;
+          --text: #edf0f7;
+          --text-secondary: #a5b0c4;
+          --text-muted: #78849b;
+          --accent: #60a5fa;
+          --accent-soft: rgba(59, 130, 246, 0.14);
+          --accent-border: rgba(96, 165, 250, 0.35);
+          --user-bubble-bg: #2563eb;
+          --user-bubble-text: #ffffff;
+          --user-code-bg: rgba(255, 255, 255, 0.18);
+          --code-bg: #1e2330;
+          --code-block-bg: #0b0d12;
+          --code-block-header: #141822;
+          --code-block-text: #e6edf7;
+          --badge-claude-bg: rgba(217, 119, 6, 0.15);
+          --badge-claude-text: #fbbf24;
+          --badge-claude-border: rgba(251, 191, 36, 0.3);
+          --badge-gemini-bg: rgba(99, 102, 241, 0.18);
+          --badge-gemini-text: #a5b4fc;
+          --badge-gemini-border: rgba(165, 180, 252, 0.3);
+          --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+          --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
+        }
+      }
+
+      :root[data-theme="dark"] {
+        --bg: #0e1015;
+        --surface: #151821;
+        --surface-subtle: #1c202c;
+        --surface-hover: #232838;
+        --border: #252a38;
+        --border-strong: #343b4f;
+        --text: #edf0f7;
+        --text-secondary: #a5b0c4;
+        --text-muted: #78849b;
+        --accent: #60a5fa;
+        --accent-soft: rgba(59, 130, 246, 0.14);
+        --accent-border: rgba(96, 165, 250, 0.35);
+        --user-bubble-bg: #2563eb;
+        --user-bubble-text: #ffffff;
+        --user-code-bg: rgba(255, 255, 255, 0.18);
+        --code-bg: #1e2330;
+        --code-block-bg: #0b0d12;
+        --code-block-header: #141822;
+        --code-block-text: #e6edf7;
+        --badge-claude-bg: rgba(217, 119, 6, 0.15);
+        --badge-claude-text: #fbbf24;
+        --badge-claude-border: rgba(251, 191, 36, 0.3);
+        --badge-gemini-bg: rgba(99, 102, 241, 0.18);
+        --badge-gemini-text: #a5b4fc;
+        --badge-gemini-border: rgba(165, 180, 252, 0.3);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+        font-size: 15px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      /* Sticky top bar */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: color-mix(in srgb, var(--surface) 88%, transparent);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar-inner {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      .back-link:hover {
+        background: var(--surface-subtle);
+        text-decoration: none;
+      }
+
+      .topbar-title {
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .session-pill {
+        font-size: 12px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--surface-subtle);
+        color: var(--text-secondary);
+        flex-shrink: 0;
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 32px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-secondary);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      .icon-btn:hover {
+        background: var(--surface-subtle);
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .icon-btn[aria-disabled="true"] {
+        opacity: 0.35;
+        pointer-events: none;
+      }
+
+      /* Badges */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 9px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 500;
+        border: 1px solid var(--border);
+        background: var(--surface-subtle);
+        color: var(--text-secondary);
+        white-space: nowrap;
+      }
+
+      .badge-claude {
+        background: var(--badge-claude-bg);
+        color: var(--badge-claude-text);
+        border-color: var(--badge-claude-border);
+      }
+
+      .badge-gemini {
+        background: var(--badge-gemini-bg);
+        color: var(--badge-gemini-text);
+        border-color: var(--badge-gemini-border);
+      }
+
+      .badge-pr {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-color: var(--accent-border);
+      }
+
+      .badge-pr:hover {
+        text-decoration: none;
+        filter: brightness(0.95);
+      }
+
+      /* Main chat container */
+      .container {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 28px 20px 64px;
+      }
+
+      .session-header {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px 22px;
+        margin-bottom: 28px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .session-header h1 {
+        margin: 0 0 12px;
+        font-size: 22px;
+        line-height: 1.3;
+        letter-spacing: -0.02em;
+      }
+
+      .meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      .meta-note {
+        margin: 12px 0 0;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      /* Chat messages */
+      .chat {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .msg {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .msg-user {
+        align-items: flex-end;
+      }
+
+      .msg-assistant {
+        align-items: stretch;
+      }
+
+      .msg-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .msg-user .msg-meta {
+        padding-right: 4px;
+      }
+
+      .avatar {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .avatar-claude {
+        background: var(--badge-claude-bg);
+        color: var(--badge-claude-text);
+        border: 1px solid var(--badge-claude-border);
+      }
+
+      .avatar-gemini {
+        background: var(--badge-gemini-bg);
+        color: var(--badge-gemini-text);
+        border: 1px solid var(--badge-gemini-border);
+      }
+
+      .role-name {
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .bubble-user {
+        max-width: min(82%, 660px);
+        background: var(--user-bubble-bg);
+        color: var(--user-bubble-text);
+        padding: 12px 16px;
+        border-radius: 18px 18px 4px 18px;
+        box-shadow: var(--shadow-sm);
+        overflow-wrap: anywhere;
+      }
+
+      .bubble-user a {
+        color: #ffffff;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      .bubble-user.prose code {
+        background: var(--user-code-bg);
+        color: #ffffff;
+      }
+
+      .bubble-user.prose pre {
+        background: rgba(0, 0, 0, 0.25);
+      }
+
+      .bubble-user.prose blockquote {
+        background: rgba(255, 255, 255, 0.16);
+        border-left-color: rgba(255, 255, 255, 0.8);
+        color: rgba(255, 255, 255, 0.96);
+      }
+
+      .bubble-assistant {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px 22px;
+        box-shadow: var(--shadow-sm);
+        overflow-wrap: anywhere;
+      }
+
+      /* Prose styling inside messages */
+      .prose > :first-child {
+        margin-top: 0;
+      }
+      .prose > :last-child {
+        margin-bottom: 0;
+      }
+
+      .prose p {
+        margin: 0 0 12px;
+      }
+
+      .prose h1,
+      .prose h2,
+      .prose h3,
+      .prose h4 {
+        margin: 20px 0 8px;
+        line-height: 1.35;
+        letter-spacing: -0.01em;
+      }
+
+      .prose h1 {
+        font-size: 19px;
+      }
+      .prose h2 {
+        font-size: 17px;
+      }
+      .prose h3 {
+        font-size: 15.5px;
+      }
+      .prose h4 {
+        font-size: 14.5px;
+      }
+
+      .prose ul,
+      .prose ol {
+        margin: 0 0 12px;
+        padding-left: 22px;
+      }
+
+      .prose li {
+        margin: 4px 0;
+      }
+
+      .prose li > ul,
+      .prose li > ol {
+        margin: 4px 0;
+      }
+
+      .prose hr {
+        border: 0;
+        border-top: 1px solid var(--border);
+        margin: 18px 0;
+      }
+
+      .prose blockquote {
+        margin: 12px 0;
+        padding: 8px 14px;
+        border-left: 3px solid var(--accent);
+        background: var(--surface-subtle);
+        border-radius: 0 8px 8px 0;
+        color: var(--text-secondary);
+      }
+
+      .prose blockquote > :first-child {
+        margin-top: 0;
+      }
+      .prose blockquote > :last-child {
+        margin-bottom: 0;
+      }
+
+      .prose code {
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 0.87em;
+        background: var(--code-bg);
+        padding: 2px 5px;
+        border-radius: 5px;
+      }
+
+      /* Code blocks */
+      .code-block {
+        margin: 14px 0;
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--code-block-bg);
+        border: 1px solid var(--border);
+      }
+
+      .code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 12px;
+        background: var(--code-block-header);
+        color: #94a3b8;
+        font-size: 12px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+
+      .copy-btn {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: #cbd5e1;
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      .copy-btn:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+      }
+
+      .code-block pre {
+        margin: 0;
+        padding: 12px 14px;
+        overflow-x: auto;
+        color: var(--code-block-text);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .code-block pre code {
+        background: transparent;
+        padding: 0;
+        font-size: inherit;
+        color: inherit;
+      }
+
+      /* Tables */
+      .table-wrap {
+        margin: 14px 0;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+
+      .prose table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+      }
+
+      .prose th,
+      .prose td {
+        padding: 8px 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+
+      .prose th {
+        background: var(--surface-subtle);
+        font-weight: 600;
+      }
+
+      .prose tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .omitted-note {
+        font-style: italic;
+        color: var(--text-muted);
+      }
+
+      .bubble-user .omitted-note {
+        color: rgba(255, 255, 255, 0.85);
+      }
+
+      /* Bottom session pager */
+      .pager {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 36px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+      }
+
+      .pager-card {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+      }
+
+      .pager-card:hover {
+        background: var(--surface-subtle);
+        text-decoration: none;
+      }
+
+      .pager-card.next {
+        text-align: right;
+        align-items: flex-end;
+      }
+
+      .pager-label {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .pager-title {
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      /* Index page */
+      .hero {
+        margin-bottom: 24px;
+      }
+
+      .hero h1 {
+        margin: 0 0 8px;
+        font-size: 26px;
+        letter-spacing: -0.025em;
+      }
+
+      .hero p {
+        margin: 0 0 12px;
+        color: var(--text-secondary);
+      }
+
+      .info-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 18px;
+        font-size: 13.5px;
+        color: var(--text-secondary);
+        margin-bottom: 20px;
+      }
+
+      .info-box ul {
+        margin: 6px 0 0;
+        padding-left: 18px;
+      }
+
+      .info-box li {
+        margin: 3px 0;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .search-input {
+        flex: 1;
+        min-width: 220px;
+        padding: 9px 13px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 14px;
+        font-family: inherit;
+      }
+
+      .search-input:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: -1px;
+      }
+
+      .session-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .session-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 18px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        box-shadow: var(--shadow-sm);
+        transition:
+          border-color 0.15s ease,
+          background 0.15s ease;
+      }
+
+      .session-card:hover {
+        border-color: var(--border-strong);
+        background: var(--surface-subtle);
+        text-decoration: none;
+      }
+
+      .session-card-main {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .session-card-top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+
+      .session-card-title {
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .session-card-preview {
+        font-size: 13px;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .session-card-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      @media (max-width: 640px) {
+        .topbar-title {
+          display: none;
+        }
+        .bubble-user {
+          max-width: 92%;
+        }
+        .bubble-assistant {
+          padding: 14px 16px;
+        }
+        .pager {
+          grid-template-columns: 1fr;
+        }
+        .session-card {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .session-card-meta {
+          justify-content: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <a class="back-link" href="./index.html">← All sessions</a>
+          <span class="session-pill">07 / 18</span>
+          <span class="topbar-title">Document Technical Assumptions and Corrections</span>
+        </div>
+        <div class="topbar-right">
+          <a
+            class="icon-btn"
+            href="./06-add-paginated-horse-list.html"
+            title="Previous: Add Paginated Horse List"
+            >← Prev</a
+          >
+          <a
+            class="icon-btn"
+            href="./08-add-horse-detail-page.html"
+            title="Next: Add Horse Detail Page"
+            >Next →</a
+          >
+          <button type="button" id="theme-toggle" class="icon-btn">Dark</button>
+        </div>
+      </div>
+    </header>
+    <main class="container">
+      <section class="session-header">
+        <h1>07 — Document Technical Assumptions and Corrections</h1>
+        <div class="meta-row">
+          <span class="badge badge-gemini">gemini-4-neon</span>
+
+          <span class="badge">2026-11-29 11:26 UTC</span>
+          <span class="badge">branch: feat/paginated-horse-list</span>
+          <span class="badge">6 messages</span>
+        </div>
+      </section>
+      <section class="chat">
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>11:26 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              I need to create an ASSUMPTIONS.md file that contains a brief noting any technical
+              trade-offs decided by me or instances where I had to override/correct an AI-generated
+              solution. Read all previous threads in this repo and propose such file
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-gemini" aria-hidden="true">G</span
+            ><span class="role-name">gemini-4-neon</span><span>11:29 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              I reviewed all six previous threads in this repository (<a
+                href="./01-add-oxfmt-and-oxlint.html"
+                >Add Oxfmt and Oxlint</a
+              >, <a href="./02-add-unit-and-e2e-testing.html">Add Unit and E2E Testing</a>,
+              <a href="./03-integrate-containerized-backend-api.html"
+                >Integrate Containerized Backend API</a
+              >,
+              <a href="./04-refactor-to-feature-based-architecture.html"
+                >Refactor to Feature-Based Architecture</a
+              >, <a href="./05-get-horse-response-shape.html">GET /horse Response Shape</a>, and
+              <a href="./06-add-paginated-horse-list.html">Add Paginated Horse List</a>).
+            </p>
+            <p>
+              Below is a proposed <code>ASSUMPTIONS.md</code> limited strictly to technical
+              trade-offs you decided and instances where you overrode or corrected an AI-generated
+              solution (excluding issues found autonomously by the AI or by AI reviewers):
+            </p>
+            <div class="code-block">
+              <div class="code-header">
+                <span>markdown</span><button type="button" class="copy-btn">Copy</button>
+              </div>
+              <pre><code># Assumptions, Technical Trade-Offs &amp; AI Overrides
+
+## Technical Trade-Offs
+
+- **Server-side pagination in the route loader:** Because the external backend (`GET /horse`) is unpaginated and cannot be modified, pagination (10 horses per page) runs in the React Router `loader`. The browser never receives the full payload, at the cost of the frontend server fetching the full list on every request with no caching.
+- **Feature-based architecture with enforced boundaries:** Organized `app/` into isolated features (`app/features/[feature]`) with co-located routes and tests, reserving `app/shared/` strictly for code reused by 2+ features and forbidding cross-feature imports via linting. This adds light structural overhead in exchange for clearer ownership and encapsulation.
+- **Temporary service duplication over premature sharing:** Copied `horse.server.ts` into `app/features/horses/` instead of moving it to `app/shared/`. This accepts short-term duplication so the temporary `home` demo route can later be deleted cleanly without leaving single-feature code in `shared/`.
+- **Runtime contract &amp; query validation with Zod:** Added `zod` to validate backend `GET /horse` responses at runtime (logging and returning `500` on contract breakage) and to validate `?page=` / `searchParams`. This adds a dependency and strict coupling to the full `Horse` schema in exchange for failing fast when the backend contract changes.
+- **Data-agnostic E2E assertions:** Assuming the backend&#x27;s data is outside our control and will change once CRUD operations exist, `list-horses.e2e.ts` only checks that 1–10 list items render rather than asserting specific horse names. This trades exact content verification in E2E for test resilience until create/edit/delete flows are implemented.
+- **Explicit `.env` configuration over hard-coded defaults:** Replaced an app-root `config.server.ts` with a hard-coded `http://localhost:3016` fallback with `.env` / `.env.example` and a fail-fast `app/shared/utils/env.server.ts` reader. Local setup requires copying `.env.example` to `.env`, in exchange for explicit configuration and cleaner architecture boundaries.
+- **Standard `docker compose` commands via `podman-docker`:** Removed a custom `CONTAINER_ENGINE` variable and relied on `podman-docker` locally so `package.json` scripts and Playwright call `docker compose` directly. This requires a one-time local setup on Podman hosts to keep project scripts simple.
+- **Tooling, CI merge gates &amp; PR bundling:** Chose Oxc (`oxfmt` with 2-space indentation, `oxlint`), Vitest + Testing Library (`jsdom`), and Playwright, enforcing format/lint/typecheck, unit tests, and E2E tests as required checks on a protected `main` branch. Bundled upgrading `actions/checkout` and `actions/setup-node` to `v7` into the testing PR, accepting slightly wider PR scope to avoid a separate chore PR.
+- **Explicit component props over object spreading:** Passed explicit props to `&lt;HorseList /&gt;` instead of `{...loaderData}`—slightly more verbose, so loader shape changes break loudly at compile time.
+
+## Overrides &amp; Corrections to AI-Generated Solutions
+
+| Area | AI-Generated Solution | Override / Correction |
+|---|---|---|
+| **React Router docs &amp; skill** | Fabricated a 404 docs URL (`reactrouter.com/how-to/testing`) and skipped the repo&#x27;s `react-router` skill. | Supplied the correct docs URL and directed the AI to check the bundled skill/docs. |
+| **CI gates &amp; deprecation warnings** | Added unit and E2E CI jobs without making them required merge checks on `main`, and missed a Node 20 deprecation warning on `actions/upload-artifact@v5`. | Flagged the warning in GitHub Actions, required upgrading to `@v7`, and added both test jobs to the `main` branch ruleset. |
+| **Container tooling &amp; Bun `.env`** | Added a `CONTAINER_ENGINE` env var across scripts/Playwright and claimed broadly that Bun doesn&#x27;t load `.env`. | Challenged the `.env` claim (leading to local and online verification) and removed `CONTAINER_ENGINE` after installing `podman-docker`. |
+| **Environment config** | Kept `app/config.server.ts` at the app root with a hard-coded `localhost:3016` default. | Pushed to use `.env` instead, removing the fallback and moving the reader to `app/shared/utils/env.server.ts`. |
+| **Horse service placement** | Moved `horse.server.ts` to `app/shared/services/` to share it with the demo `home` feature. | Overrode to copy it into `app/features/horses/` so `home` can be deleted cleanly later. |
+| **Route naming** | Named the route `horses.route.tsx`. | Corrected to `list-horses.route.tsx`. |
+| **E2E test coupling** | First hard-coded the 4 seeded horse names, then queried the backend API from Playwright to match exact names. | Overrode both approaches to assert only generic list-item rendering (1–10 items). |
+| **API &amp; param validation** | Trusted `GET /horse` via a bare TypeScript interface and wrote a manual regex `parsePage` helper. | Required `zod` schemas for both backend responses (logging + `500` on mismatch) and `?page=` / `searchParams`. |
+| **Router test helper** | Used `MemoryRouter` in `horse-list.test.tsx` despite prior React Router testing docs guidance. | Overrode to use `createRoutesStub`. |
+| **Props &amp; comments** | Spread `{...loaderData}` into `&lt;HorseList /&gt;` and added comments that restated the code. | Required explicit props and removal of unnecessary comments. |</code></pre>
+            </div>
+            <p>
+              Let me know if you&#x27;d like to trim, merge, or adjust any items before I write this
+              to <code>ASSUMPTIONS.md</code>.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>11:53 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>From those what you think are the most important ones that should be recorded?</p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-gemini" aria-hidden="true">G</span
+            ><span class="role-name">gemini-4-neon</span><span>11:53 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              If the goal is a brief, high-signal <code>ASSUMPTIONS.md</code> for a reviewer, I
+              would keep only the decisions with real architectural, reliability, or testing impact,
+              and drop minor code-review nits (file renames, removing comments, explicit props,
+              GitHub Action version bumps, and local <code>podman-docker</code> tweaks).
+            </p>
+            <h3>Highest-Signal Items to Keep</h3>
+            <p><strong>Technical Trade-Offs (5)</strong></p>
+            <ol>
+              <li>
+                <strong>Server-side pagination in the route <code>loader</code></strong> — Core
+                constraint-driven trade-off (small client payloads vs. full uncached backend fetch
+                per request).
+              </li>
+              <li>
+                <strong>Feature-based architecture with lint-enforced boundaries</strong> — Key
+                structural choice (clear isolation vs. lightweight custom lint tooling).
+              </li>
+              <li>
+                <strong>Temporary duplication of <code>horse.server.ts</code></strong> — Shows
+                deliberate pragmatism over dogmatic DRY (duplicating now so the disposable
+                <code>home</code> demo can be deleted cleanly).
+              </li>
+              <li>
+                <strong>Runtime validation with Zod</strong> — Reliability trade-off (runtime
+                dependency + strict schema coupling vs. failing fast with <code>500</code> + logging
+                when an external backend breaks its contract).
+              </li>
+              <li>
+                <strong>Data-agnostic E2E assertions</strong> — Key testing trade-off given an
+                external, eventually mutable backend (resilient E2E tests vs. deferring exact
+                content assertions until CRUD flows exist).
+              </li>
+            </ol>
+            <p>
+              <em
+                >(Optional 6th:
+                <strong>Explicit <code>.env</code> configuration over hard-coded defaults</strong> —
+                nice operational trade-off, though smaller than the five above.)</em
+              >
+            </p>
+            <p><strong>AI Overrides &amp; Corrections (4–5)</strong></p>
+            <ol>
+              <li>
+                <strong>Unvalidated backend response → Zod runtime validation</strong> — High-value
+                catch: the AI trusted <code>response.json()</code> with a compile-time TypeScript
+                interface and hand-rolled <code>?page=</code> parsing.
+              </li>
+              <li>
+                <strong>Brittle E2E assertions (two iterations) → Generic list-item check</strong> —
+                Good example of steering AI away from both hard-coded seed data and over-engineered
+                API cross-checks in Playwright.
+              </li>
+              <li>
+                <strong
+                  >Premature sharing (<code>app/shared/</code>) → Scoped copy in
+                  <code>features/horses/</code></strong
+                >
+                — Shows human judgment overriding a mechanical rule application (<code>home</code>
+                is temporary).
+              </li>
+              <li>
+                <strong
+                  >React Router docs hallucination &amp; <code>MemoryRouter</code> →
+                  <code>createRoutesStub</code></strong
+                >
+                — Worth combining into one entry: the AI fabricated a 404 docs URL, skipped the
+                repo&#x27;s bundled <code>react-router</code> skill, and later still defaulted to
+                <code>MemoryRouter</code> instead of <code>createRoutesStub</code> until corrected.
+              </li>
+              <li>
+                <strong
+                  >Hard-coded <code>config.server.ts</code> fallback → Explicit <code>.env</code> +
+                  fail-fast reader</strong
+                >
+                — Good architecture/ops catch (also keeps <code>app/</code> root clean).
+              </li>
+            </ol>
+            <h3>What I&#x27;d Drop (Low-Signal / Nits)</h3>
+            <ul>
+              <li>
+                Route filename (<code>horses.route.tsx</code> → <code>list-horses.route.tsx</code>)
+              </li>
+              <li>
+                Removing redundant comments and replacing <code>{...loaderData}</code> with explicit
+                props
+              </li>
+              <li>
+                <code>CONTAINER_ENGINE</code> removal / <code>podman-docker</code> setup and Bun
+                <code>.env</code> double-check
+              </li>
+              <li>
+                Bundling <code>actions/checkout</code> &amp; <code>actions/setup-node</code> v7
+                bumps and fixing the <code>upload-artifact</code> Node 20 warning / missing required
+                checks <em>(unless you specifically want to highlight CI/CD oversight)</em>
+              </li>
+            </ul>
+            <hr />
+            <h3>Trimmed <code>ASSUMPTIONS.md</code> Proposal</h3>
+            <div class="code-block">
+              <div class="code-header">
+                <span>markdown</span><button type="button" class="copy-btn">Copy</button>
+              </div>
+              <pre><code># Assumptions, Technical Trade-Offs &amp; AI Overrides
+
+## Technical Trade-Offs
+
+- **Server-side pagination in the route loader:** Because the external backend (`GET /horse`) is unpaginated and cannot be modified, pagination (10 horses per page) runs in the React Router `loader`. The browser never receives the full payload, at the cost of the frontend server fetching the full list on every request with no caching.
+- **Feature-based architecture with enforced boundaries:** Organized `app/` into isolated feature slices (`app/features/[feature]`) with co-located routes and tests, restricting `app/shared/` to code reused across 2+ features and forbidding cross-feature imports via linting.
+- **Temporary service duplication over premature sharing:** Copied `horse.server.ts` into `app/features/horses/` instead of moving it to `app/shared/`. This accepts short-term duplication so the temporary `home` demo feature can later be deleted cleanly.
+- **Runtime schema validation with Zod:** Validated `GET /horse` responses (logging and returning `500` on contract breakage) and URL `searchParams` with `zod`. This adds a runtime dependency and strict coupling to the full `Horse` schema in exchange for failing fast if the backend contract changes.
+- **Data-agnostic E2E assertions:** Because backend data is outside our control and will change once CRUD operations exist, `list-horses.e2e.ts` asserts that 1–10 list items render rather than matching specific horse names—trading exact content verification in E2E for test resilience until create/edit/delete flows are added.
+- **Explicit `.env` configuration over hard-coded defaults:** Replaced an app-root `config.server.ts` with a hard-coded `localhost:3016` fallback with `.env` / `.env.example` and a fail-fast `app/shared/utils/env.server.ts` reader—requiring a local `.env` copy in exchange for explicit configuration.
+
+## Overrides &amp; Corrections to AI-Generated Solutions
+
+- **Untrusted API response &amp; manual query parsing:** The AI typed `getHorses()` with an unchecked TypeScript interface and wrote a manual regex parser for `?page=`. I overrode both to use `zod` for runtime validation, logging and returning `500` when the backend breaks its contract.
+- **Brittle E2E test assertions (two iterations):** The AI first hard-coded the 4 seeded horse names, then switched to querying the backend API from Playwright to assert exact names. I overrode both in favor of asserting generic list-item rendering.
+- **Premature sharing of `horse.server.ts`:** The AI moved the horse service into `app/shared/` because the demo `home` route also used it. I overrode this to duplicate it inside `features/horses/` so `home` can be removed cleanly later.
+- **React Router testing docs &amp; `createRoutesStub`:** The AI fabricated a 404 testing docs URL while ignoring the repo&#x27;s bundled `react-router` skill, and later used `MemoryRouter` in component tests despite the installed docs recommending `createRoutesStub`. I supplied the right docs reference and overrode the test to use `createRoutesStub`.
+- **App-root config with hard-coded fallback:** The AI placed `config.server.ts` at the app root with a hard-coded local URL default. I pushed to move configuration to `.env` with a fail-fast server reader in `app/shared/utils/env.server.ts`.</code></pre>
+            </div>
+            <p>
+              Want me to write this version to <code>ASSUMPTIONS.md</code>, or adjust anything
+              first?
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>11:55 UTC</span></div>
+          <div class="bubble-user prose"><p>From the trade-offs, ignore item 3</p></div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-gemini" aria-hidden="true">G</span
+            ><span class="role-name">gemini-4-neon</span><span>11:56 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Created
+              <a
+                href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                >ASSUMPTIONS.md</a
+              >
+              without the temporary <code>horse.server.ts</code> duplication item under
+              <strong>Technical Trade-Offs</strong>, keeping it under
+              <strong>Overrides &amp; Corrections to AI-Generated Solutions</strong>.
+            </p>
+            <p>
+              Verified formatting with <code>oxfmt --check ASSUMPTIONS.md</code> (passed). Let me
+              know if you want any edits before committing.
+            </p>
+          </div>
+        </article>
+      </section>
+      <nav class="pager" aria-label="Session navigation">
+        <a class="pager-card" href="./06-add-paginated-horse-list.html"
+          ><span class="pager-label">← Previous session</span
+          ><span class="pager-title">Add Paginated Horse List</span></a
+        >
+        <a class="pager-card next" href="./08-add-horse-detail-page.html"
+          ><span class="pager-label">Next session →</span
+          ><span class="pager-title">Add Horse Detail Page</span></a
+        >
+      </nav>
+    </main>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var saved = null;
+        try {
+          saved = localStorage.getItem("transcript-theme");
+        } catch (e) {}
+        if (saved === "dark" || saved === "light") root.setAttribute("data-theme", saved);
+
+        function currentTheme() {
+          var attr = root.getAttribute("data-theme");
+          if (attr === "dark" || attr === "light") return attr;
+          return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        }
+
+        function updateBtn() {
+          var btn = document.getElementById("theme-toggle");
+          if (!btn) return;
+          btn.textContent = currentTheme() === "dark" ? "Light" : "Dark";
+        }
+
+        document.addEventListener("click", function (e) {
+          var target = e.target;
+          if (target && target.id === "theme-toggle") {
+            var next = currentTheme() === "dark" ? "light" : "dark";
+            root.setAttribute("data-theme", next);
+            try {
+              localStorage.setItem("transcript-theme", next);
+            } catch (err) {}
+            updateBtn();
+            return;
+          }
+          if (target && target.classList && target.classList.contains("copy-btn")) {
+            var block = target.closest(".code-block");
+            var code = block && block.querySelector("pre code");
+            if (!code || !navigator.clipboard) return;
+            navigator.clipboard.writeText(code.textContent || "").then(function () {
+              var orig = target.textContent;
+              target.textContent = "Copied";
+              setTimeout(function () {
+                target.textContent = orig;
+              }, 1400);
+            });
+          }
+        });
+
+        updateBtn();
+      })();
+    </script>
+  </body>
+</html>

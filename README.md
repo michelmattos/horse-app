@@ -2,7 +2,7 @@
 
 A full-stack React Router (SSR) application for browsing, viewing, adding, editing, and comparing horses against the `firstaml/horse-test` REST API. Built with TypeScript, Tailwind CSS, Zod, and Conform.
 
-See [ASSUMPTIONS.md](./ASSUMPTIONS.md) for brief assumptions, technical trade-offs, known limitations, and instances where AI-generated solutions were overridden.
+See [ASSUMPTIONS.md](./ASSUMPTIONS.md) for brief assumptions, technical trade-offs, known limitations, and instances where AI-generated solutions were overridden, and [transcripts/](./transcripts/README.md) (open `transcripts/index.html` locally in a browser) for self-contained HTML transcripts of all AI coding sessions.
 
 ## Implemented Features
 

@@ -1,0 +1,1896 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>18 — Review Assumptions Against November Activity · AI Session Transcript</title>
+    <style>
+      :root {
+        --bg: #f8f9fb;
+        --surface: #ffffff;
+        --surface-subtle: #f1f3f7;
+        --surface-hover: #eaeef5;
+        --border: #e4e7ee;
+        --border-strong: #d0d5e0;
+        --text: #14171f;
+        --text-secondary: #525b6d;
+        --text-muted: #768096;
+        --accent: #2563eb;
+        --accent-soft: #eff6ff;
+        --accent-border: #bfdbfe;
+        --user-bubble-bg: #2563eb;
+        --user-bubble-text: #ffffff;
+        --user-code-bg: rgba(255, 255, 255, 0.18);
+        --code-bg: #f4f6fa;
+        --code-block-bg: #141821;
+        --code-block-header: #1d2330;
+        --code-block-text: #e6edf7;
+        --badge-claude-bg: #fef3eb;
+        --badge-claude-text: #b45309;
+        --badge-claude-border: #fed7aa;
+        --badge-gemini-bg: #eef2ff;
+        --badge-gemini-text: #4338ca;
+        --badge-gemini-border: #c7d2fe;
+        --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+        --shadow-md: 0 4px 16px rgba(16, 24, 40, 0.06);
+        --radius: 14px;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0e1015;
+          --surface: #151821;
+          --surface-subtle: #1c202c;
+          --surface-hover: #232838;
+          --border: #252a38;
+          --border-strong: #343b4f;
+          --text: #edf0f7;
+          --text-secondary: #a5b0c4;
+          --text-muted: #78849b;
+          --accent: #60a5fa;
+          --accent-soft: rgba(59, 130, 246, 0.14);
+          --accent-border: rgba(96, 165, 250, 0.35);
+          --user-bubble-bg: #2563eb;
+          --user-bubble-text: #ffffff;
+          --user-code-bg: rgba(255, 255, 255, 0.18);
+          --code-bg: #1e2330;
+          --code-block-bg: #0b0d12;
+          --code-block-header: #141822;
+          --code-block-text: #e6edf7;
+          --badge-claude-bg: rgba(217, 119, 6, 0.15);
+          --badge-claude-text: #fbbf24;
+          --badge-claude-border: rgba(251, 191, 36, 0.3);
+          --badge-gemini-bg: rgba(99, 102, 241, 0.18);
+          --badge-gemini-text: #a5b4fc;
+          --badge-gemini-border: rgba(165, 180, 252, 0.3);
+          --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+          --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
+        }
+      }
+
+      :root[data-theme="dark"] {
+        --bg: #0e1015;
+        --surface: #151821;
+        --surface-subtle: #1c202c;
+        --surface-hover: #232838;
+        --border: #252a38;
+        --border-strong: #343b4f;
+        --text: #edf0f7;
+        --text-secondary: #a5b0c4;
+        --text-muted: #78849b;
+        --accent: #60a5fa;
+        --accent-soft: rgba(59, 130, 246, 0.14);
+        --accent-border: rgba(96, 165, 250, 0.35);
+        --user-bubble-bg: #2563eb;
+        --user-bubble-text: #ffffff;
+        --user-code-bg: rgba(255, 255, 255, 0.18);
+        --code-bg: #1e2330;
+        --code-block-bg: #0b0d12;
+        --code-block-header: #141822;
+        --code-block-text: #e6edf7;
+        --badge-claude-bg: rgba(217, 119, 6, 0.15);
+        --badge-claude-text: #fbbf24;
+        --badge-claude-border: rgba(251, 191, 36, 0.3);
+        --badge-gemini-bg: rgba(99, 102, 241, 0.18);
+        --badge-gemini-text: #a5b4fc;
+        --badge-gemini-border: rgba(165, 180, 252, 0.3);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+        font-size: 15px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      /* Sticky top bar */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: color-mix(in srgb, var(--surface) 88%, transparent);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar-inner {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      .back-link:hover {
+        background: var(--surface-subtle);
+        text-decoration: none;
+      }
+
+      .topbar-title {
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .session-pill {
+        font-size: 12px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--surface-subtle);
+        color: var(--text-secondary);
+        flex-shrink: 0;
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 32px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-secondary);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      .icon-btn:hover {
+        background: var(--surface-subtle);
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .icon-btn[aria-disabled="true"] {
+        opacity: 0.35;
+        pointer-events: none;
+      }
+
+      /* Badges */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 9px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 500;
+        border: 1px solid var(--border);
+        background: var(--surface-subtle);
+        color: var(--text-secondary);
+        white-space: nowrap;
+      }
+
+      .badge-claude {
+        background: var(--badge-claude-bg);
+        color: var(--badge-claude-text);
+        border-color: var(--badge-claude-border);
+      }
+
+      .badge-gemini {
+        background: var(--badge-gemini-bg);
+        color: var(--badge-gemini-text);
+        border-color: var(--badge-gemini-border);
+      }
+
+      .badge-pr {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-color: var(--accent-border);
+      }
+
+      .badge-pr:hover {
+        text-decoration: none;
+        filter: brightness(0.95);
+      }
+
+      /* Main chat container */
+      .container {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 28px 20px 64px;
+      }
+
+      .session-header {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px 22px;
+        margin-bottom: 28px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .session-header h1 {
+        margin: 0 0 12px;
+        font-size: 22px;
+        line-height: 1.3;
+        letter-spacing: -0.02em;
+      }
+
+      .meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      .meta-note {
+        margin: 12px 0 0;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      /* Chat messages */
+      .chat {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .msg {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .msg-user {
+        align-items: flex-end;
+      }
+
+      .msg-assistant {
+        align-items: stretch;
+      }
+
+      .msg-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .msg-user .msg-meta {
+        padding-right: 4px;
+      }
+
+      .avatar {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .avatar-claude {
+        background: var(--badge-claude-bg);
+        color: var(--badge-claude-text);
+        border: 1px solid var(--badge-claude-border);
+      }
+
+      .avatar-gemini {
+        background: var(--badge-gemini-bg);
+        color: var(--badge-gemini-text);
+        border: 1px solid var(--badge-gemini-border);
+      }
+
+      .role-name {
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .bubble-user {
+        max-width: min(82%, 660px);
+        background: var(--user-bubble-bg);
+        color: var(--user-bubble-text);
+        padding: 12px 16px;
+        border-radius: 18px 18px 4px 18px;
+        box-shadow: var(--shadow-sm);
+        overflow-wrap: anywhere;
+      }
+
+      .bubble-user a {
+        color: #ffffff;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      .bubble-user.prose code {
+        background: var(--user-code-bg);
+        color: #ffffff;
+      }
+
+      .bubble-user.prose pre {
+        background: rgba(0, 0, 0, 0.25);
+      }
+
+      .bubble-user.prose blockquote {
+        background: rgba(255, 255, 255, 0.16);
+        border-left-color: rgba(255, 255, 255, 0.8);
+        color: rgba(255, 255, 255, 0.96);
+      }
+
+      .bubble-assistant {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px 22px;
+        box-shadow: var(--shadow-sm);
+        overflow-wrap: anywhere;
+      }
+
+      /* Prose styling inside messages */
+      .prose > :first-child {
+        margin-top: 0;
+      }
+      .prose > :last-child {
+        margin-bottom: 0;
+      }
+
+      .prose p {
+        margin: 0 0 12px;
+      }
+
+      .prose h1,
+      .prose h2,
+      .prose h3,
+      .prose h4 {
+        margin: 20px 0 8px;
+        line-height: 1.35;
+        letter-spacing: -0.01em;
+      }
+
+      .prose h1 {
+        font-size: 19px;
+      }
+      .prose h2 {
+        font-size: 17px;
+      }
+      .prose h3 {
+        font-size: 15.5px;
+      }
+      .prose h4 {
+        font-size: 14.5px;
+      }
+
+      .prose ul,
+      .prose ol {
+        margin: 0 0 12px;
+        padding-left: 22px;
+      }
+
+      .prose li {
+        margin: 4px 0;
+      }
+
+      .prose li > ul,
+      .prose li > ol {
+        margin: 4px 0;
+      }
+
+      .prose hr {
+        border: 0;
+        border-top: 1px solid var(--border);
+        margin: 18px 0;
+      }
+
+      .prose blockquote {
+        margin: 12px 0;
+        padding: 8px 14px;
+        border-left: 3px solid var(--accent);
+        background: var(--surface-subtle);
+        border-radius: 0 8px 8px 0;
+        color: var(--text-secondary);
+      }
+
+      .prose blockquote > :first-child {
+        margin-top: 0;
+      }
+      .prose blockquote > :last-child {
+        margin-bottom: 0;
+      }
+
+      .prose code {
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 0.87em;
+        background: var(--code-bg);
+        padding: 2px 5px;
+        border-radius: 5px;
+      }
+
+      /* Code blocks */
+      .code-block {
+        margin: 14px 0;
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--code-block-bg);
+        border: 1px solid var(--border);
+      }
+
+      .code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 12px;
+        background: var(--code-block-header);
+        color: #94a3b8;
+        font-size: 12px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+
+      .copy-btn {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: #cbd5e1;
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      .copy-btn:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+      }
+
+      .code-block pre {
+        margin: 0;
+        padding: 12px 14px;
+        overflow-x: auto;
+        color: var(--code-block-text);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .code-block pre code {
+        background: transparent;
+        padding: 0;
+        font-size: inherit;
+        color: inherit;
+      }
+
+      /* Tables */
+      .table-wrap {
+        margin: 14px 0;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+
+      .prose table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+      }
+
+      .prose th,
+      .prose td {
+        padding: 8px 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+
+      .prose th {
+        background: var(--surface-subtle);
+        font-weight: 600;
+      }
+
+      .prose tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .omitted-note {
+        font-style: italic;
+        color: var(--text-muted);
+      }
+
+      .bubble-user .omitted-note {
+        color: rgba(255, 255, 255, 0.85);
+      }
+
+      /* Bottom session pager */
+      .pager {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 36px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+      }
+
+      .pager-card {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+      }
+
+      .pager-card:hover {
+        background: var(--surface-subtle);
+        text-decoration: none;
+      }
+
+      .pager-card.next {
+        text-align: right;
+        align-items: flex-end;
+      }
+
+      .pager-label {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .pager-title {
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      /* Index page */
+      .hero {
+        margin-bottom: 24px;
+      }
+
+      .hero h1 {
+        margin: 0 0 8px;
+        font-size: 26px;
+        letter-spacing: -0.025em;
+      }
+
+      .hero p {
+        margin: 0 0 12px;
+        color: var(--text-secondary);
+      }
+
+      .info-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 18px;
+        font-size: 13.5px;
+        color: var(--text-secondary);
+        margin-bottom: 20px;
+      }
+
+      .info-box ul {
+        margin: 6px 0 0;
+        padding-left: 18px;
+      }
+
+      .info-box li {
+        margin: 3px 0;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .search-input {
+        flex: 1;
+        min-width: 220px;
+        padding: 9px 13px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 14px;
+        font-family: inherit;
+      }
+
+      .search-input:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: -1px;
+      }
+
+      .session-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .session-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 18px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        box-shadow: var(--shadow-sm);
+        transition:
+          border-color 0.15s ease,
+          background 0.15s ease;
+      }
+
+      .session-card:hover {
+        border-color: var(--border-strong);
+        background: var(--surface-subtle);
+        text-decoration: none;
+      }
+
+      .session-card-main {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .session-card-top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+
+      .session-card-title {
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .session-card-preview {
+        font-size: 13px;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .session-card-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      @media (max-width: 640px) {
+        .topbar-title {
+          display: none;
+        }
+        .bubble-user {
+          max-width: 92%;
+        }
+        .bubble-assistant {
+          padding: 14px 16px;
+        }
+        .pager {
+          grid-template-columns: 1fr;
+        }
+        .session-card {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .session-card-meta {
+          justify-content: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <a class="back-link" href="./index.html">← All sessions</a>
+          <span class="session-pill">18 / 18</span>
+          <span class="topbar-title">Review Assumptions Against November Activity</span>
+        </div>
+        <div class="topbar-right">
+          <a
+            class="icon-btn"
+            href="./17-add-horse-creation-flow.html"
+            title="Previous: Add Horse Creation Flow"
+            >← Prev</a
+          >
+          <span class="icon-btn" aria-disabled="true">Next →</span>
+          <button type="button" id="theme-toggle" class="icon-btn">Dark</button>
+        </div>
+      </div>
+    </header>
+    <main class="container">
+      <section class="session-header">
+        <h1>18 — Review Assumptions Against November Activity</h1>
+        <div class="meta-row">
+          <span class="badge badge-gemini">gemini-4-neon</span>
+
+          <span class="badge">2026-11-30 08:11 UTC</span>
+          <span class="badge">branch: docs/polish-readme-and-assumptions</span>
+          <span class="badge">17 messages</span>
+        </div>
+      </section>
+      <section class="chat">
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>08:11 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              Read <code>FE_Technical_Activity_-_November_2026.pdf</code><br />Then review the
+              <a
+                href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                >ASSUMPTIONS.md</a
+              >
+              : anything that could be either removed or simplified? Anything that you would suggest
+              rewording?
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-gemini" aria-hidden="true">G</span
+            ><span class="role-name">gemini-4-neon</span><span>08:13 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Overall,
+              <a
+                href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                >ASSUMPTIONS.md</a
+              >
+              hits the right notes for the brief—especially the
+              <strong>Overrides &amp; Corrections</strong> section, which directly shows how you
+              directed and critiqued AI output. The main issue is that it currently reads like an
+              append-only log across PRs: several points are duplicated between the two sections, a
+              few statements have gone stale after later tasks landed, and the first section mixes
+              brief assumptions, architecture docs, and testing details in one long list (the brief
+              specifically asks for a <strong>brief</strong> file).
+            </p>
+            <hr />
+            <h3>1. Remove or consolidate (duplication &amp; low-signal details)</h3>
+            <ul>
+              <li>
+                <strong
+                  >Remove
+                  <a
+                    href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md#L9"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >line 9</a
+                  >
+                  (Explicit <code>.env</code> configuration):</strong
+                >
+                It says the exact same thing as the override on
+                <a
+                  href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md#L26"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >line 26</a
+                >. Keep it once under Overrides and add &quot;at the cost of requiring a local
+                <code>.env</code> file&quot; at the end of line 26.
+              </li>
+              <li>
+                <strong
+                  >Consolidate
+                  <a
+                    href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md#L13"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >line 13</a
+                  >
+                  into
+                  <a
+                    href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md#L28"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >line 28</a
+                  >
+                  (<code>Pick&lt;Horse, ...&gt;</code> props):</strong
+                >
+                Both describe the same decision. Keeping it in Overrides (with a half-sentence
+                noting the type-only <code>.server.ts</code> import is erased at build time) avoids
+                repeating it.
+              </li>
+              <li>
+                <strong
+                  >Merge
+                  <a
+                    href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md#L8"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >line 8</a
+                  >
+                  and
+                  <a
+                    href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md#L16"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >line 16</a
+                  >
+                  into one testing-strategy bullet:</strong
+                >
+                Right now E2E/unit testing is split across lines 8, 16, and 23. Line 23 already
+                covers the E2E override; lines 8 + 16 can become one short bullet explaining your
+                deliberate test split (why E2E runs against the real container with self-contained
+                data, and why route tests only cover failure modes/edge cases the real backend
+                can&#x27;t trigger).
+              </li>
+              <li>
+                <strong
+                  >Remove or trim
+                  <a
+                    href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md#L6"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >line 6</a
+                  >
+                  (Feature-based architecture):</strong
+                >
+                This mostly repeats
+                <a
+                  href="https://github.com/michelmattos/horse-app/blob/main/README.md#L65-L95"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >README.md</a
+                >
+                without stating a trade-off. Either drop it, or keep one sentence stating the actual
+                trade-off (extra folder/lint ceremony for a single-feature app now, in exchange for
+                clear scaling boundaries later).
+              </li>
+              <li>
+                <strong
+                  >Consider folding
+                  <a
+                    href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md#L12"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >line 12</a
+                  >
+                  into
+                  <a
+                    href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md#L27"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >line 27</a
+                  >
+                  (<code>type</code> derived in schema):</strong
+                >
+                Both explain why <code>type</code> lives on <code>HorseSchema</code> in
+                <a
+                  href="https://github.com/michelmattos/horse-app/blob/main/app/features/horses/services/horse/horse.server.ts#L11-L25"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >horse.server.ts</a
+                >. Keep the trade-off (decoupling read shape from write <code>PUT</code> payloads)
+                in one place.
+              </li>
+            </ul>
+            <hr />
+            <h3>2. Fix stale statements that drifted after later PRs</h3>
+            <ul>
+              <li>
+                <strong
+                  ><a
+                    href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md#L7"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Line 7</a
+                  >:</strong
+                >
+                Says <em>&quot;Validated <code>GET /horse</code> responses&quot;</em>, whereas
+                <a
+                  href="https://github.com/michelmattos/horse-app/blob/main/app/features/horses/services/horse/horse.server.ts#L39-L70"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >horse.server.ts</a
+                >
+                now validates <code>GET /horse</code>, <code>GET /horse/{id}</code>, and
+                <code>PUT /horse</code> (<code>z.guid()</code>). Change to
+                <em>&quot;API responses&quot;</em>.
+              </li>
+              <li>
+                <strong
+                  ><a
+                    href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md#L8"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Line 8</a
+                  >:</strong
+                >
+                Says <em>&quot;will change once CRUD operations exist&quot;</em> and
+                <em>&quot;until create/edit/delete flows are added.&quot;</em> Create and edit now
+                exist, and the backend has no delete endpoint (which line 16 notes). Update to
+                reflect the actual current state.
+              </li>
+              <li>
+                <strong
+                  ><a
+                    href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md#L10"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Line 10</a
+                  >:</strong
+                >
+                Says
+                <em>&quot;the view and edit pages assume centimetres and kilograms.&quot;</em> This
+                now applies across view, add, edit, and compare—just say
+                <em>&quot;the UI&quot;</em>.
+              </li>
+              <li>
+                <strong
+                  ><a
+                    href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md#L12"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Line 12</a
+                  >:</strong
+                >
+                Says
+                <em
+                  >&quot;<code>updateHorse</code> builds its <code>PUT</code> body from the edit
+                  form&#x27;s fields.&quot;</em
+                >
+                Both <code>createHorse</code> and <code>updateHorse</code> now do this via
+                <code>sendHorse</code> (<a
+                  href="https://github.com/michelmattos/horse-app/blob/main/app/features/horses/services/horse/horse.server.ts#L85-L102"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >horse.server.ts:85-102</a
+                >).
+              </li>
+              <li>
+                <strong
+                  ><a
+                    href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md#L13"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Line 13</a
+                  >:</strong
+                >
+                Lists <code>HorseDetails</code> and <code>HorseList</code>, omitting
+                <code>HorseComparison</code> (<a
+                  href="https://github.com/michelmattos/horse-app/blob/main/app/features/horses/ui/horse-comparison/horse-comparison.tsx#L6"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >horse-comparison.tsx:6</a
+                >).
+              </li>
+            </ul>
+            <hr />
+            <h3>3. Rewording &amp; simplification suggestions</h3>
+            <ul>
+              <li>
+                <strong
+                  >Trim library trivia on
+                  <a
+                    href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md#L14"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >line 14</a
+                  >:</strong
+                >
+                Drop
+                <em
+                  >&quot;(Conform&#x27;s stable <code>useForm</code>/<code>parseWithZod</code> API
+                  (<code>@conform-to/zod/v4</code>, not the experimental
+                  <code>future</code> exports))&quot;</em
+                >—reviewers care about the architectural choice, not Conform&#x27;s subpath export
+                names.
+                <ul>
+                  <li>
+                    <em>Suggested reword:</em>
+                    <strong>Shared Zod schema for client and server form validation:</strong> Add
+                    and edit share <code>HorseForm</code> and a single Zod schema via Conform,
+                    giving immediate client feedback while still enforcing validation server-side.
+                    The schema is intentionally stricter than the backend (which only rejects an
+                    empty name), also requiring a non-blank name and positive measurements.
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <strong
+                  >Tighten
+                  <a
+                    href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md#L16"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >line 16</a
+                  >
+                  (merged with
+                  <a
+                    href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md#L8"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >line 8</a
+                  >):</strong
+                >
+                Currently 4 dense sentences that read like a file inventory. Frame it around the
+                brief&#x27;s
+                <em>&quot;Deliberate testing — Why you chose to test what you did&quot;</em>:
+                <ul>
+                  <li>
+                    <em>Suggested reword:</em>
+                    <strong>E2E for browser flows, route/unit tests for failure modes:</strong>
+                    Playwright tests run against the real API container with data-agnostic list
+                    assertions and per-test created horses (so parallel runs don&#x27;t collide;
+                    because the backend has no delete endpoint, test records accumulate until the
+                    container restarts). Route tests cover only what E2E can&#x27;t trigger against
+                    the real container—backend failures, error presentation, and server-side
+                    rejection of invalid submissions.
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <strong
+                  >Note the extra fetch trade-off on
+                  <a
+                    href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md#L5"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >line 5</a
+                  >
+                  or
+                  <a
+                    href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md#L18"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >line 18</a
+                  >:</strong
+                >
+                <code>compare-horses</code> also calls <code>getAllHorses()</code> (to compute
+                herd-wide min/max bar ranges and look up both horses in one request). Mentioning
+                that in one clause on line 18 ties the UX decision directly to its data-fetching
+                cost.
+              </li>
+              <li>
+                <strong
+                  >Smooth out
+                  <a
+                    href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md#L24"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >line 24</a
+                  >:</strong
+                >
+                Drop the aside
+                <em
+                  >&quot;(it since has been; <code>/</code> now redirects to
+                  <code>/horses</code>)&quot;</em
+                >
+                into plain past tense:
+                <em
+                  >&quot;I kept it inside <code>features/horses/</code> so the starter
+                  <code>home</code> route could be removed cleanly later without leaving
+                  single-feature code in <code>shared/</code>.&quot;</em
+                >
+              </li>
+            </ul>
+            <hr />
+            <h3>4. Optional structural tweak (aligned to the brief)</h3>
+            <p>
+              Splitting the first section into two short sections makes it much faster for an
+              interviewer to scan against their rubric:
+            </p>
+            <ol>
+              <li>
+                <strong>Assumptions &amp; Brief Gaps</strong> (the 2–3 product assumptions: units in
+                cm/kg, unknown <code>type</code> when weight is missing—and optionally one line
+                noting that adding a horse redirects to <code>/horses/:id</code> rather than back to
+                the paginated list, where the new horse may land on a later page).
+              </li>
+              <li>
+                <strong>Technical Trade-Offs</strong> (~6–7 tight bullets: server-side pagination,
+                Zod contract validation, shared client/server validation, inline form error
+                handling, testing split, ephemeral comparison selection, herd-scaled comparison
+                bars).
+              </li>
+              <li>
+                <strong>Overrides &amp; Corrections to AI-Generated Solutions</strong> (your 7
+                bullets, tightened and absorbing the <code>.env</code> and
+                <code>Pick&lt;Horse, ...&gt;</code> notes).
+              </li>
+            </ol>
+            <p>
+              Also, the brief explicitly values self-critique (<em
+                >&quot;If you think something you&#x27;ve done is bad, just let us know&quot;</em
+              >
+              and
+              <em
+                >&quot;How you handle an API that fails, is slow or returns incomplete
+                data&quot;</em
+              >): if you want, a 2-bullet <strong>Known Limitations</strong> note at the bottom
+              (e.g., no request timeouts/caching on the unpaginated <code>GET /horse</code> fetches,
+              no loading indicator on slow route transitions) would score well without adding
+              length.
+            </p>
+            <p>
+              Let me know if you&#x27;d like me to apply these edits to
+              <a
+                href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                >ASSUMPTIONS.md</a
+              >.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>08:15 UTC</span></div>
+          <div class="bubble-user prose"><p>Apply your suggestions</p></div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-gemini" aria-hidden="true">G</span
+            ><span class="role-name">gemini-4-neon</span><span>08:15 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Updated
+              <a
+                href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                >ASSUMPTIONS.md</a
+              >
+              and verified formatting with <code>oxfmt</code>:
+            </p>
+            <ul>
+              <li>
+                <strong>Restructured into 4 scannable sections:</strong>
+                <em>Assumptions &amp; Brief Gaps</em>, <em>Technical Trade-Offs</em>,
+                <em>Overrides &amp; Corrections to AI-Generated Solutions</em>, and
+                <em>Known Limitations</em>.
+              </li>
+              <li>
+                <strong>Removed duplication:</strong> Folded the duplicate <code>.env</code> config,
+                <code>Pick&lt;Horse, ...&gt;</code>, and derived <code>type</code> schema details
+                into their corresponding override entries, and merged the two E2E/testing bullets
+                into one concise testing-strategy bullet.
+              </li>
+              <li>
+                <strong>Fixed stale details:</strong> Updated Zod validation scope to all endpoints
+                (<code>GET /horse</code>, <code>GET /horse/{id}</code>, <code>PUT /horse</code>),
+                updated unit assumptions to apply across the UI, included
+                <code>createHorse</code> alongside <code>updateHorse</code> and
+                <code>HorseComparison</code> alongside
+                <code>HorseDetails</code>/<code>HorseList</code>, and removed outdated pre-CRUD
+                phrasing.
+              </li>
+              <li>
+                <strong>Simplified &amp; aligned to the brief:</strong> Trimmed Conform subpath
+                trivia, framed feature boundaries as an explicit trade-off, added the post-add
+                redirect assumption, noted the <code>getAllHorses()</code> cost on herd-scaled
+                comparison bars, and added two brief <em>Known Limitations</em> bullets for candid
+                self-critique.
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>08:16 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              Also, anything in
+              <a
+                href="https://github.com/michelmattos/horse-app/blob/main/README.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                >README.md</a
+              >
+              that needs to be updated? I&#x27;ll share this repo with a company that I&#x27;m
+              interviewing with so this is the first thing they will see. What&#x27;s your
+              suggestions here (if any)?
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-gemini" aria-hidden="true">G</span
+            ><span class="role-name">gemini-4-neon</span><span>08:16 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Yes — right now
+              <a
+                href="https://github.com/michelmattos/horse-app/blob/main/README.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                >README.md</a
+              >
+              still looks like the default <code>create-react-router</code> template with custom
+              sections spliced into the middle. For an interview submission, cleaning this up will
+              make a noticeably stronger first impression.
+            </p>
+            <p>Here is what stands out:</p>
+            <h3>1. Remove template boilerplate</h3>
+            <ul>
+              <li>
+                <strong
+                  >Top (<a
+                    href="https://github.com/michelmattos/horse-app/blob/main/README.md#L1-L16"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >lines 1–16</a
+                  >):</strong
+                >
+                Replace <code># Welcome to React Router!</code>, the StackBlitz badge, and the
+                generic React Router feature list with a short project title, a 1-paragraph overview
+                of the app (stack + implemented features), and a prominent link to
+                <a
+                  href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >ASSUMPTIONS.md</a
+                >
+                so reviewers find your trade-offs and AI overrides immediately.
+              </li>
+              <li>
+                <strong
+                  >Bottom (<a
+                    href="https://github.com/michelmattos/horse-app/blob/main/README.md#L105-L147"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >lines 105–147</a
+                  >):</strong
+                >
+                Drop the boilerplate <em>Deployment</em> (ECS/Cloud Run/Fly.io/Railway,
+                <code>my-app</code> Docker commands, DIY Deployment) and <em>Styling</em> sections,
+                plus the <code>Built with ❤️ using React Router.</code> footer. Keep only the
+                <code>docker compose --profile prod up --build</code> command that actually runs
+                this repo&#x27;s stack.
+              </li>
+            </ul>
+            <h3>2. Fix bugs &amp; inconsistencies in the setup instructions</h3>
+            <ul>
+              <li>
+                <strong
+                  >Wrong URL placement &amp; port (<a
+                    href="https://github.com/michelmattos/horse-app/blob/main/README.md#L60-L63"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >lines 60–63</a
+                  >):</strong
+                >
+                <code>Your application will be available at http://localhost:5173.</code> currently
+                sits right underneath <code>docker compose --profile prod up --build</code>.
+                That&#x27;s the dev URL (<code>bun run dev</code>), whereas
+                <a
+                  href="https://github.com/michelmattos/horse-app/blob/main/compose.yaml#L20"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >compose.yaml</a
+                >
+                exposes the production container on
+                <strong><code>http://localhost:3000</code></strong
+                >. Move <code>http://localhost:5173</code> up under <em>Development</em>, and note
+                <code>http://localhost:3000</code> under the Docker prod command.
+              </li>
+              <li>
+                <strong
+                  >Mixed package managers (<a
+                    href="https://github.com/michelmattos/horse-app/blob/main/README.md#L24"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >lines 24, 102</a
+                  >):</strong
+                >
+                The repo uses Bun (<code>bun.lock</code>,
+                <a
+                  href="https://github.com/michelmattos/horse-app/blob/main/Dockerfile#L1-L15"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Dockerfile</a
+                >, and <code>bun run ...</code> everywhere else), but <em>Installation</em> and
+                <em>Building for Production</em> still say <code>npm install</code> and
+                <code>npm run build</code>. Standardize on <code>bun</code> throughout, and list
+                <strong>Prerequisites</strong> (Bun + Docker or Podman with
+                <code>podman-docker</code>).
+              </li>
+              <li>
+                <strong>Apple Silicon note for the API image:</strong> The brief calls out
+                <code>firstaml/horse-test:arm64</code> for Apple Silicon Macs, while
+                <a
+                  href="https://github.com/michelmattos/horse-app/blob/main/compose.yaml#L5"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >compose.yaml</a
+                >
+                uses <code>:latest</code>. A one-line note telling reviewers on Apple Silicon they
+                can swap the tag in <code>compose.yaml</code> (if emulation is slow/disabled) is a
+                thoughtful touch.
+              </li>
+            </ul>
+            <h3>3. Add a clear <em>Testing &amp; Checks</em> section</h3>
+            <p>
+              Right now <code>bun run test:e2e</code> and <code>bun run lint</code> are buried in
+              prose, and <code>test:run</code>, <code>typecheck</code>, and
+              <code>fmt:check</code> aren&#x27;t mentioned at all. Reviewers will want to run these
+              right away—adding a short command block or table covering:
+            </p>
+            <ul>
+              <li><code>bun run test:run</code> (Vitest unit &amp; route tests)</li>
+              <li>
+                <code>bun run test:e2e</code> (Playwright E2E; mention
+                <code>bunx playwright install</code> on a first run and that it manages the API
+                container automatically)
+              </li>
+              <li><code>bun run typecheck</code></li>
+              <li><code>bun run lint</code></li>
+              <li><code>bun run fmt:check</code></li>
+              <li><code>bun run build</code></li>
+            </ul>
+            <h3>
+              4. Keep <em>Project Structure</em> (<a
+                href="https://github.com/michelmattos/horse-app/blob/main/README.md#L65-L95"
+                target="_blank"
+                rel="noopener noreferrer"
+                >lines 65–95</a
+              >)
+            </h3>
+            <p>
+              This section is already strong—it communicates your architecture and custom lint rule
+              clearly without over-explaining. One tiny accuracy tweak: line 75 says
+              <code>[page-name].route.test.tsx</code>, whereas
+              <a
+                href="https://github.com/michelmattos/horse-app/blob/main/app/features/horses/compare-horses.route.test.ts"
+                target="_blank"
+                rel="noopener noreferrer"
+                >compare-horses.route.test.ts</a
+              >
+              is <code>.ts</code>, so <code>[page-name].route.test.{ts,tsx}</code> is slightly
+              cleaner.
+            </p>
+            <hr />
+            <p>
+              Would you like me to rewrite
+              <a
+                href="https://github.com/michelmattos/horse-app/blob/main/README.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                >README.md</a
+              >
+              with these updates?
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>08:21 UTC</span></div>
+          <div class="bubble-user prose">
+            <p><code>ASSUMPTIONS.md L7</code></p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-gemini" aria-hidden="true">G</span
+            ><span class="role-name">gemini-4-neon</span><span>08:22 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Removed that bullet from
+              <a
+                href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                >ASSUMPTIONS.md</a
+              >
+              and verified formatting with <code>oxfmt</code>.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>08:22 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>Then update the README based on your suggestions</p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-gemini" aria-hidden="true">G</span
+            ><span class="role-name">gemini-4-neon</span><span>08:22 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Updated
+              <a
+                href="https://github.com/michelmattos/horse-app/blob/main/README.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                >README.md</a
+              >
+              and verified formatting with <code>oxfmt</code>:
+            </p>
+            <ul>
+              <li>
+                <strong>Replaced template boilerplate</strong> with a concise project overview, a
+                feature summary, and a top-level link to
+                <a
+                  href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >ASSUMPTIONS.md</a
+                >.
+              </li>
+              <li>
+                <strong>Fixed setup &amp; URL details:</strong> Standardized on <code>bun</code>,
+                added prerequisites, moved <code>http://localhost:5173</code> under local
+                development, documented <code>http://localhost:3000</code> for
+                <code>docker compose --profile prod up --build</code>, and added an Apple Silicon
+                <code>:arm64</code> note for
+                <a
+                  href="https://github.com/michelmattos/horse-app/blob/main/compose.yaml"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >compose.yaml</a
+                >.
+              </li>
+              <li>
+                **Added *Testing &amp; Checks*** covering <code>test:run</code>,
+                <code>test:e2e</code> (including <code>bunx playwright install</code> for first-time
+                setup), <code>typecheck</code>, <code>lint</code>, <code>fmt:check</code>, and
+                <code>build</code>.
+              </li>
+              <li>
+                **Kept *Project Structure*** and updated the route test pattern to
+                <code>[page-name].route.test.{ts,tsx}</code>.
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>08:35 UTC</span></div>
+          <div class="bubble-user prose"><p>create a branch and commit the changes</p></div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-gemini" aria-hidden="true">G</span
+            ><span class="role-name">gemini-4-neon</span><span>08:38 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Created branch <code>docs/polish-readme-and-assumptions</code> and committed the
+              updates to
+              <a
+                href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                >ASSUMPTIONS.md</a
+              >
+              and
+              <a
+                href="https://github.com/michelmattos/horse-app/blob/main/README.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                >README.md</a
+              >:
+            </p>
+            <ul>
+              <li>
+                <strong>Commit:</strong> <code>aa60c6b</code> —
+                <code>docs: polish README and ASSUMPTIONS</code>
+              </li>
+              <li><strong>Working tree:</strong> clean</li>
+            </ul>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>08:38 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              One thing that they also asked is a transcript of all the AI coding sessions. What is
+              the best way of sharing those sessions?
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-gemini" aria-hidden="true">G</span
+            ><span class="role-name">gemini-4-neon</span><span>08:38 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              For an interview review,
+              <strong>readability matters far more than completeness of raw tool output</strong>.
+              Raw <code>.jsonl</code> logs from coding agents are full of system prompts, full-file
+              dumps, and JSON tool payloads—an interviewer won&#x27;t read 50,000 lines of JSON, so
+              converting them into clean, browsable Markdown is the best approach.
+            </p>
+            <h3>1. Best Format: Cleaned Markdown + an Index</h3>
+            <ul>
+              <li>
+                <strong>One <code>.md</code> file per session/task</strong>, named chronologically
+                to match your PRs (e.g. <code>01-ci-and-linting.md</code>,
+                <code>02-paginated-horse-list.md</code>, …).
+              </li>
+              <li>
+                <strong>Keep:</strong> Every prompt you wrote, your follow-ups/corrections, and the
+                assistant&#x27;s replies/explanations.
+              </li>
+              <li>
+                <strong>Trim/collapse:</strong> Raw tool call payloads, file read dumps, and system
+                prompts—replace them with compact 1-line summaries (e.g.
+                <code>&gt; [tool] read horse.server.ts, edited horse.server.ts</code>, or put
+                verbose outputs inside <code>&lt;details&gt;</code> blocks).
+              </li>
+              <li>
+                <strong>Add an index <code>README.md</code></strong> with a small table mapping
+                <strong>PR / Feature → Transcript → Notable decisions or overrides</strong>
+                (cross-referencing
+                <a
+                  href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >ASSUMPTIONS.md</a
+                >). State at the top that raw tool outputs were trimmed for readability and raw logs
+                are available on request.
+              </li>
+            </ul>
+            <h3>2. Best Place to Share Them</h3>
+            <p>Pick whichever fits how you&#x27;re submitting:</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Option</th>
+                    <th>Pros</th>
+                    <th>Cons</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <strong><code>transcripts/</code> folder in this repo</strong> (recommended if
+                      cleaned Markdown is small)
+                    </td>
+                    <td>
+                      Single repo link; renders nicely on GitHub; easy to cross-link with PRs and
+                      <a
+                        href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >ASSUMPTIONS.md</a
+                      >.
+                    </td>
+                    <td>
+                      Adds non-code files to git history (add
+                      <code>transcripts/** linguist-documentation</code> in
+                      <code>.gitattributes</code> so it doesn&#x27;t skew repo stats).
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <strong
+                        >Separate branch (e.g. <code>ai-transcripts</code>) or companion
+                        repo</strong
+                      >
+                    </td>
+                    <td>
+                      Keeps <code>main</code> purely code while still being browsable on GitHub with
+                      one link.
+                    </td>
+                    <td>Extra link to mention in your submission email / README.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>ZIP / Google Drive / Notion</strong></td>
+                    <td>Zero impact on git repo.</td>
+                    <td>Harder to browse alongside the code/PRs; loses inline links.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              If the company asked for a single Git repo link, a clean
+              <code>transcripts/</code> folder (or a companion link in your submission message) is
+              usually the smoothest experience for reviewers.
+            </p>
+            <h3>3. Exporting Across Tools</h3>
+            <p>
+              If you used multiple tools/providers across the project (e.g., T3 Code threads, Claude
+              Code, Codex, Antigravity), converting all of them into
+              <strong>one uniform Markdown format</strong> is much nicer to read than mixing
+              formats:
+            </p>
+            <ul>
+              <li>
+                <strong>T3 Code:</strong> Threads for this project can be read and exported into
+                clean Markdown (we can even pull them for this project if your sessions are in T3
+                Code).
+              </li>
+              <li>
+                <strong>Claude Code:</strong> Sessions live as <code>.jsonl</code> files under
+                <code>~/.claude/projects/...</code> (and <code>/export</code> exports the current
+                session); a small script—or a tool like <code>claude-code-transcripts</code>—can
+                turn all project <code>.jsonl</code> files into Markdown/HTML.
+              </li>
+              <li>
+                <strong>Other agents (Codex / Antigravity / Cursor):</strong> Most store local
+                <code>.jsonl</code> or SQLite logs that a quick script can normalize into the same
+                <code>### User</code> / <code>### Assistant</code> Markdown layout.
+              </li>
+            </ul>
+            <h3>4. Quick Pre-Share Scrub Checklist</h3>
+            <p>Before committing or sending transcripts:</p>
+            <ul>
+              <li>Scan for accidental secrets, tokens, or <code>.env</code> values.</li>
+              <li>
+                Strip local home paths (<code>/home/&lt;you&gt;/...</code>) if you&#x27;d rather not
+                expose them.
+              </li>
+              <li>
+                Remove unrelated system/harness instructions so your actual prompting and review
+                feedback stand out.
+              </li>
+            </ul>
+            <p>
+              If your sessions are in T3 Code (or local Claude/Codex logs), let me know which tools
+              you used and I can help export and format them into a clean
+              <code>transcripts/</code> folder with an index.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>08:40 UTC</span></div>
+          <div class="bubble-user prose"><p>All the sessions are in T3 Code</p></div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-gemini" aria-hidden="true">G</span
+            ><span class="role-name">gemini-4-neon</span><span>08:41 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              That makes this very easy—I can see <strong>18 top-level threads</strong> (plus 38
+              delegated subagent/multi-review threads) for this project in T3 Code, and T3
+              Code&#x27;s <code>messages</code> view already filters out raw tool-call JSON down to
+              clean user prompts and assistant replies.
+            </p>
+            <h3>Threads found (chronological)</h3>
+            <ol>
+              <li><a href="./01-add-oxfmt-and-oxlint.html">Add Oxfmt and Oxlint</a></li>
+              <li><a href="./02-add-unit-and-e2e-testing.html">Add Unit and E2E Testing</a></li>
+              <li>
+                <a href="./03-integrate-containerized-backend-api.html"
+                  >Integrate Containerized Backend API</a
+                >
+              </li>
+              <li>
+                <a href="./04-refactor-to-feature-based-architecture.html"
+                  >Refactor to Feature-Based Architecture</a
+                >
+              </li>
+              <li><a href="./05-get-horse-response-shape.html">GET /horse Response Shape</a></li>
+              <li><a href="./06-add-paginated-horse-list.html">Add Paginated Horse List</a></li>
+              <li>
+                <a href="./07-document-technical-assumptions-and-corrections.html"
+                  >Document Technical Assumptions and Corrections</a
+                >
+              </li>
+              <li><a href="./08-add-horse-detail-page.html">Add Horse Detail Page</a></li>
+              <li>
+                <a href="./09-create-cross-agent-pr-skill.html">Create Cross-Agent PR Skill</a>
+              </li>
+              <li><a href="./10-remove-home-feature.html">Remove Home Feature</a></li>
+              <li>
+                <a href="./11-review-threads-for-assumptions-updates.html"
+                  >Review Threads for Assumptions Updates</a
+                >
+              </li>
+              <li>
+                <a href="./12-classify-horses-and-ponies-by-weight.html"
+                  >Classify Horses and Ponies by Weight</a
+                >
+              </li>
+              <li><a href="./13-add-horse-detail-editing.html">Add Horse Detail Editing</a></li>
+              <li><a href="./14-horse-stats-comparison-ui.html">Horse Stats Comparison UI</a></li>
+              <li>
+                <a href="./15-skip-ci-jobs-without-impact.html">Skip CI Jobs Without Impact</a>
+              </li>
+              <li>
+                <a href="./16-review-thread-trade-offs-and-corrections.html"
+                  >Review Thread Trade-Offs and Corrections</a
+                >
+              </li>
+              <li><a href="./17-add-horse-creation-flow.html">Add Horse Creation Flow</a></li>
+              <li>
+                <a href="./18-review-assumptions-against-november-activity.html"
+                  >Review Assumptions Against November Activity</a
+                >
+                <em>(current thread)</em>
+              </li>
+            </ol>
+            <h3>Recommended Export Plan</h3>
+            <p>
+              I can export the <strong>18 top-level threads</strong> into numbered Markdown files
+              (e.g. <code>01-add-oxfmt-and-oxlint.md</code> … <code>18-review-assumptions.md</code>)
+              with:
+            </p>
+            <ul>
+              <li>
+                A <code>README.md</code> index table (date, model, topic, link to file, and note
+                where multi-model review subagents ran)
+              </li>
+              <li>
+                Clean <code>### User</code> / <code>### Assistant</code> sections with timestamps
+                and model metadata
+              </li>
+              <li>
+                Local paths (<code>...</code>) normalized to repo-relative paths and any internal T3
+                links stripped/cleaned
+              </li>
+            </ul>
+            <p>Before I generate them, two quick preferences:</p>
+            <ol>
+              <li>
+                <strong>Where to put them:</strong> inside <code>transcripts/</code> in this repo
+                (linked from
+                <a
+                  href="https://github.com/michelmattos/horse-app/blob/main/README.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >README.md</a
+                >, with <code>.gitattributes</code> marking them as documentation) or in a separate
+                branch / zip outside <code>main</code>?
+              </li>
+              <li>
+                <strong>Subagent threads:</strong> skip the 38 delegated review subagents (their
+                findings are already summarized back in the parent threads) or export those too?
+              </li>
+            </ol>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>08:49 UTC</span></div>
+          <div class="bubble-user prose">
+            <ol>
+              <li>inside transcripts/</li>
+              <li>skip them</li>
+            </ol>
+          </div>
+        </article>
+      </section>
+      <nav class="pager" aria-label="Session navigation">
+        <a class="pager-card" href="./17-add-horse-creation-flow.html"
+          ><span class="pager-label">← Previous session</span
+          ><span class="pager-title">Add Horse Creation Flow</span></a
+        >
+        <div></div>
+      </nav>
+    </main>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var saved = null;
+        try {
+          saved = localStorage.getItem("transcript-theme");
+        } catch (e) {}
+        if (saved === "dark" || saved === "light") root.setAttribute("data-theme", saved);
+
+        function currentTheme() {
+          var attr = root.getAttribute("data-theme");
+          if (attr === "dark" || attr === "light") return attr;
+          return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        }
+
+        function updateBtn() {
+          var btn = document.getElementById("theme-toggle");
+          if (!btn) return;
+          btn.textContent = currentTheme() === "dark" ? "Light" : "Dark";
+        }
+
+        document.addEventListener("click", function (e) {
+          var target = e.target;
+          if (target && target.id === "theme-toggle") {
+            var next = currentTheme() === "dark" ? "light" : "dark";
+            root.setAttribute("data-theme", next);
+            try {
+              localStorage.setItem("transcript-theme", next);
+            } catch (err) {}
+            updateBtn();
+            return;
+          }
+          if (target && target.classList && target.classList.contains("copy-btn")) {
+            var block = target.closest(".code-block");
+            var code = block && block.querySelector("pre code");
+            if (!code || !navigator.clipboard) return;
+            navigator.clipboard.writeText(code.textContent || "").then(function () {
+              var orig = target.textContent;
+              target.textContent = "Copied";
+              setTimeout(function () {
+                target.textContent = orig;
+              }, 1400);
+            });
+          }
+        });
+
+        updateBtn();
+      })();
+    </script>
+  </body>
+</html>
