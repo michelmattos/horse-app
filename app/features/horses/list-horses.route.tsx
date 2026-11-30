@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getAllHorses } from "./services/horse/horse.server";
 
 import type { Route } from "./+types/list-horses.route";
+import { ButtonLink } from "./ui/button/button";
 import { CompareBar } from "./ui/compare-bar/compare-bar";
 import { HorseList } from "./ui/horse-list/horse-list";
 import { pageParamSchema, paginate } from "./utils/paginate";
@@ -75,6 +76,11 @@ export default function ListHorses({ loaderData }: Route.ComponentProps) {
           selected={selected}
           max={MAX_SELECTED}
           onClear={() => dispatch({ type: "clear" })}
+          idleAction={
+            <ButtonLink to="/horses/add" variant="ghost">
+              Add horse
+            </ButtonLink>
+          }
         />
       </div>
       <HorseList

@@ -51,46 +51,72 @@ export async function getHorse(id: string): Promise<Horse> {
   return parseResponse(HorseSchema, response, "GET /horse/{id}", "Failed to load horse");
 }
 
-export type UpdateHorseResult = { ok: true } | { ok: false; error: string; status: 400 | 502 };
+type SaveHorseFailure = { ok: false; error: string; status: 400 | 502 };
+
+export type CreateHorseResult = { ok: true; id: string } | SaveHorseFailure;
+
+export type UpdateHorseResult = { ok: true } | SaveHorseFailure;
 
 const SAVE_FAILED = "Could not save the horse. Please try again.";
 
-export async function updateHorse(id: string, update: HorseFormValues): Promise<UpdateHorseResult> {
-  let response: Response;
+export async function createHorse(values: HorseFormValues): Promise<CreateHorseResult> {
+  const sent = await sendHorse(`${env.API_URL}/horse`, values, "PUT /horse");
+  if (!sent.ok) return sent;
+  if (!sent.response.ok) return saveFailure(sent.response, "PUT /horse");
+
+  return {
+    ok: true,
+    id: await parseResponse(z.string(), sent.response, "PUT /horse", SAVE_FAILED),
+  };
+}
+
+export async function updateHorse(id: string, values: HorseFormValues): Promise<UpdateHorseResult> {
+  const url = `${env.API_URL}/horse/${encodeURIComponent(id)}`;
+  const sent = await sendHorse(url, values, "PUT /horse/{id}");
+  if (!sent.ok) return sent;
+  if (sent.response.status === 404) {
+    throw new Response("Horse not found", { status: 404 });
+  }
+  if (!sent.response.ok) return saveFailure(sent.response, "PUT /horse/{id}");
+
+  return { ok: true };
+}
+
+async function sendHorse(
+  url: string,
+  values: HorseFormValues,
+  endpoint: string,
+): Promise<{ ok: true; response: Response } | SaveHorseFailure> {
   try {
-    response = await fetch(`${env.API_URL}/horse/${encodeURIComponent(id)}`, {
+    const response = await fetch(url, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       // PUT replaces the whole horse, so cleared fields must be sent as null.
       body: JSON.stringify({
-        name: update.name,
+        name: values.name,
         profile: {
-          favouriteFood: update.favouriteFood || null,
-          physical: { height: update.height ?? null, weight: update.weight ?? null },
+          favouriteFood: values.favouriteFood || null,
+          physical: { height: values.height ?? null, weight: values.weight ?? null },
         },
       }),
     });
+    return { ok: true, response };
   } catch (error) {
-    console.error("PUT /horse/{id} failed:", error);
+    console.error(`${endpoint} failed:`, error);
     return { ok: false, error: SAVE_FAILED, status: 502 };
   }
+}
 
-  if (response.status === 404) {
-    throw new Response("Horse not found", { status: 404 });
-  }
-  if (!response.ok) {
-    const body = await response.text().catch(() => "");
-    console.error(`PUT /horse/{id} answered ${response.status}: ${body}`);
-    // The backend explains its own validation rules (e.g. "Must provide a
-    // name") as plain text; anything else isn't meant for users.
-    const isMessage =
-      response.status === 400 && response.headers.get("Content-Type")?.startsWith("text/plain");
-    return isMessage && body
-      ? { ok: false, error: body, status: 400 }
-      : { ok: false, error: SAVE_FAILED, status: 502 };
-  }
-
-  return { ok: true };
+async function saveFailure(response: Response, endpoint: string): Promise<SaveHorseFailure> {
+  const body = await response.text().catch(() => "");
+  console.error(`${endpoint} answered ${response.status}: ${body}`);
+  // The backend explains its own validation rules (e.g. "Must provide a
+  // name") as plain text; anything else isn't meant for users.
+  const isMessage =
+    response.status === 400 && response.headers.get("Content-Type")?.startsWith("text/plain");
+  return isMessage && body
+    ? { ok: false, error: body, status: 400 }
+    : { ok: false, error: SAVE_FAILED, status: 502 };
 }
 
 async function parseResponse<T extends z.ZodType>(
