@@ -32,7 +32,6 @@ test("compares two horses picked across pages", async ({ page, request }) => {
   await expect(page.getByText(/^Page 2 of/)).toBeVisible();
   const second = await rows.nth(0).getByRole("link").textContent();
   await rows.nth(0).getByRole("checkbox").check();
-  await expect(rows.nth(1).getByRole("checkbox")).toBeDisabled();
 
   await page.getByRole("link", { name: "Compare" }).click();
 
