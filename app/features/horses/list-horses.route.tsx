@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { redirect } from "react-router";
 import { z } from "zod";
 
@@ -8,7 +7,7 @@ import type { Route } from "./+types/list-horses.route";
 import { CompareTray } from "./ui/compare-tray/compare-tray";
 import { HorseList } from "./ui/horse-list/horse-list";
 import { pageParamSchema, paginate } from "./utils/paginate";
-import { removeSelected, syncSelected, toggleSelected, useSelection } from "./utils/selection";
+import { useSelection } from "./utils/selection";
 
 const PAGE_SIZE = 10;
 
@@ -43,8 +42,8 @@ export async function loader(args: Route.LoaderArgs) {
 }
 
 export default function ListHorses({ loaderData }: Route.ComponentProps) {
-  const selected = useSelection();
-  useEffect(() => syncSelected(loaderData.horses), [loaderData.horses]);
+  // Paging keeps this route mounted, so the picks last until the user leaves the list.
+  const { selected, toggle, remove } = useSelection();
 
   return (
     <main
@@ -56,9 +55,9 @@ export default function ListHorses({ loaderData }: Route.ComponentProps) {
         page={loaderData.page}
         totalPages={loaderData.totalPages}
         selected={selected.map(({ id }) => id)}
-        onToggle={toggleSelected}
+        onToggle={toggle}
       />
-      <CompareTray selected={selected} onRemove={removeSelected} />
+      <CompareTray selected={selected} onRemove={remove} />
     </main>
   );
 }

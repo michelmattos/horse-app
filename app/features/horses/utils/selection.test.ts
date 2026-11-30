@@ -1,53 +1,24 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, renderHook } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 
-// The selection is module state backed by session storage, so each test loads
-// a fresh module, as a page load would.
-async function loadSelection() {
-  vi.resetModules();
-  const selection = await import("./selection");
-  const { renderHook } = await import("@testing-library/react");
-  const current = () => renderHook(() => selection.useSelection()).result.current;
-  return { ...selection, current };
-}
+import { useSelection } from "./selection";
 
 const artax = { id: "1", name: "Artax" };
 const epona = { id: "2", name: "Epona" };
 const shadowfax = { id: "3", name: "Shadowfax" };
 
-beforeEach(() => sessionStorage.clear());
+describe("useSelection", () => {
+  it("keeps at most two horses, in the order they were picked", () => {
+    const { result } = renderHook(() => useSelection());
 
-describe("selection", () => {
-  it("keeps at most two horses, in the order they were picked", async () => {
-    const { toggleSelected, current } = await loadSelection();
+    act(() => {
+      result.current.toggle(epona);
+      result.current.toggle(artax);
+      result.current.toggle(shadowfax);
+    });
+    expect(result.current.selected).toEqual([epona, artax]);
 
-    toggleSelected(epona);
-    toggleSelected(artax);
-    toggleSelected(shadowfax);
-    expect(current()).toEqual([epona, artax]);
-
-    toggleSelected(epona);
-    expect(current()).toEqual([artax]);
-  });
-
-  it("refreshes the names of picked horses without picking new ones", async () => {
-    const { toggleSelected, syncSelected, current } = await loadSelection();
-    toggleSelected(artax);
-    toggleSelected(epona);
-
-    syncSelected([{ id: "1", name: "Artax II" }, shadowfax]);
-
-    expect(current()).toEqual([{ id: "1", name: "Artax II" }, epona]);
-  });
-
-  it("survives a page reload", async () => {
-    (await loadSelection()).toggleSelected(artax);
-
-    expect((await loadSelection()).current()).toEqual([artax]);
-  });
-
-  it("starts empty when the stored selection is unreadable", async () => {
-    sessionStorage.setItem("horses:selected", "not json");
-
-    expect((await loadSelection()).current()).toEqual([]);
+    act(() => result.current.toggle(epona));
+    expect(result.current.selected).toEqual([artax]);
   });
 });
