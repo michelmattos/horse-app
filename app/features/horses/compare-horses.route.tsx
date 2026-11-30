@@ -5,7 +5,6 @@ import { getAllHorses } from "./services/horse/horse.server";
 import type { Route } from "./+types/compare-horses.route";
 import { HorseComparison } from "./ui/horse-comparison/horse-comparison";
 import { formatValue } from "./utils/format-value";
-import { MAX_SELECTED } from "./utils/selection";
 import { statRange } from "./utils/stat-scale";
 
 export function meta({ loaderData }: Route.MetaArgs) {
@@ -18,9 +17,9 @@ export function meta({ loaderData }: Route.MetaArgs) {
   ];
 }
 
-export async function loader({ url }: Route.LoaderArgs) {
-  const ids = url.searchParams.getAll("id");
-  if (ids.length !== MAX_SELECTED || new Set(ids).size !== ids.length) {
+export async function loader({ params }: Route.LoaderArgs) {
+  const ids = [params.firstId, params.secondId];
+  if (params.firstId === params.secondId) {
     throw new Response("Horses not found", { status: 404 });
   }
 

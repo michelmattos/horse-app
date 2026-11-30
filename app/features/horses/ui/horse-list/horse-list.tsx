@@ -2,17 +2,24 @@ import { Link } from "react-router";
 
 import type { Horse } from "../../services/horse/horse.server";
 import { formatValue } from "../../utils/format-value";
-import { MAX_SELECTED } from "../../utils/selection";
 
 export interface HorseListProps {
   horses: Pick<Horse, "id" | "name">[];
   page: number;
   totalPages: number;
   selected: string[];
+  canSelectMore: boolean;
   onToggle: (id: string) => void;
 }
 
-export function HorseList({ horses, page, totalPages, selected, onToggle }: HorseListProps) {
+export function HorseList({
+  horses,
+  page,
+  totalPages,
+  selected,
+  canSelectMore,
+  onToggle,
+}: HorseListProps) {
   if (horses.length === 0) {
     return <p className="text-gray-600 dark:text-gray-300">No horses found.</p>;
   }
@@ -29,7 +36,7 @@ export function HorseList({ horses, page, totalPages, selected, onToggle }: Hors
                   type="checkbox"
                   value={horse.id}
                   checked={isSelected}
-                  disabled={!isSelected && selected.length >= MAX_SELECTED}
+                  disabled={!isSelected && !canSelectMore}
                   onChange={() => onToggle(horse.id)}
                   className="size-4 accent-blue-700 disabled:opacity-40 dark:accent-blue-500"
                 />

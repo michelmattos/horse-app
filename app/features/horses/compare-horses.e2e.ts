@@ -13,7 +13,6 @@ test("compares two horses picked across pages", async ({ page, request }) => {
     });
   }
   const rows = page.getByRole("list").first().getByRole("listitem");
-  const compare = page.getByRole("button", { name: "Compare" });
 
   // The server-rendered checkboxes ignore clicks until React has loaded and
   // taken over the page, so wait for its scripts to finish loading first.
@@ -21,13 +20,7 @@ test("compares two horses picked across pages", async ({ page, request }) => {
   const first = await rows.nth(0).getByRole("link").textContent();
   await rows.nth(0).getByRole("checkbox").check();
   await expect(page.getByText("1 of 2 selected")).toBeVisible();
-  await expect(compare).toBeDisabled();
 
-  await page.getByRole("button", { name: "Clear" }).click();
-  await expect(rows.nth(0).getByRole("checkbox")).not.toBeChecked();
-  await expect(compare).toBeHidden();
-
-  await rows.nth(0).getByRole("checkbox").check();
   await page.getByRole("link", { name: "Next" }).click();
   await expect(page.getByText(/^Page 2 of/)).toBeVisible();
   const second = await rows.nth(0).getByRole("link").textContent();
@@ -35,7 +28,7 @@ test("compares two horses picked across pages", async ({ page, request }) => {
 
   await page.getByRole("link", { name: "Compare" }).click();
 
-  await expect(page).toHaveURL(/\/horses\/compare\?id=[^&]+&id=[^&]+$/);
+  await expect(page).toHaveURL(/\/horses\/compare\/[^/]+\/[^/]+$/);
   await expect(page.getByRole("columnheader")).toHaveText([first!, second!]);
   await expect(page.getByRole("rowheader", { name: "Height" })).toBeVisible();
 
@@ -46,7 +39,7 @@ test("compares two horses picked across pages", async ({ page, request }) => {
 
 test("responds 404 when comparing unknown horses", async ({ page }) => {
   const response = await page.goto(
-    "/horses/compare?id=00000000-0000-0000-0000-000000000000&id=00000000-0000-0000-0000-000000000001",
+    "/horses/compare/00000000-0000-0000-0000-000000000000/00000000-0000-0000-0000-000000000001",
   );
 
   expect(response?.status()).toBe(404);

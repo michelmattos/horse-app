@@ -10,7 +10,12 @@ const horses = [
   { id: "3", name: "Epona" },
 ];
 
-function renderPage(page: number, totalPages: number, selected: string[] = []) {
+function renderPage(
+  page: number,
+  totalPages: number,
+  selected: string[] = [],
+  canSelectMore = true,
+) {
   const Stub = createRoutesStub([
     {
       path: "/horses",
@@ -20,6 +25,7 @@ function renderPage(page: number, totalPages: number, selected: string[] = []) {
           page={page}
           totalPages={totalPages}
           selected={selected}
+          canSelectMore={canSelectMore}
           onToggle={() => {}}
         />
       ),
@@ -60,8 +66,8 @@ describe("HorseList", () => {
     expect(screen.queryByRole("navigation", { name: "Pagination" })).not.toBeInTheDocument();
   });
 
-  it("only lets the selected horses be toggled once two are selected", () => {
-    renderPage(1, 1, ["1", "3"]);
+  it("only lets the selected horses be toggled once no more can be selected", () => {
+    renderPage(1, 1, ["1", "3"], false);
 
     expect(screen.getByRole("checkbox", { name: "Compare Artax" })).toBeEnabled();
     expect(screen.getByRole("checkbox", { name: "Compare Epona" })).toBeEnabled();
