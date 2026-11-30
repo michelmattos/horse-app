@@ -18,6 +18,8 @@
     "api:down": "docker compose down"
   },
   "dependencies": {
+    "@conform-to/react": "^1.21.3",
+    "@conform-to/zod": "^1.21.3",
     "@react-router/node": "^8.5.3",
     "@react-router/serve": "^8.5.3",
     "isbot": "^5.1.36",

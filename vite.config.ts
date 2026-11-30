@@ -13,5 +13,10 @@ export default defineConfig(({ mode }) => {
     resolve: {
       tsconfigPaths: true,
     },
+    // Route modules load lazily, so Vite only discovers their client deps on
+    // first visit and then reloads the page mid-navigation. Pre-bundle them.
+    optimizeDeps: {
+      include: ["@conform-to/react", "@conform-to/zod/v4", "zod"],
+    },
   };
 });

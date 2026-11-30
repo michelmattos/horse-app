@@ -2,6 +2,8 @@ import { z } from "zod";
 
 import { env } from "~/shared/utils/env.server";
 
+import type { HorseFormValues } from "../../utils/horse-form-schema";
+
 const HORSE_MIN_WEIGHT_KG = 400;
 
 // The backend only requires `name`: it stores and returns `null` for any
@@ -47,6 +49,48 @@ export async function getHorse(id: string): Promise<Horse> {
     throw new Response("Failed to load horse", { status: 502 });
   }
   return parseResponse(HorseSchema, response, "GET /horse/{id}", "Failed to load horse");
+}
+
+export type UpdateHorseResult = { ok: true } | { ok: false; error: string; status: 400 | 502 };
+
+const SAVE_FAILED = "Could not save the horse. Please try again.";
+
+export async function updateHorse(id: string, update: HorseFormValues): Promise<UpdateHorseResult> {
+  let response: Response;
+  try {
+    response = await fetch(`${env.API_URL}/horse/${encodeURIComponent(id)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      // PUT replaces the whole horse, so cleared fields must be sent as null.
+      body: JSON.stringify({
+        name: update.name,
+        profile: {
+          favouriteFood: update.favouriteFood || null,
+          physical: { height: update.height ?? null, weight: update.weight ?? null },
+        },
+      }),
+    });
+  } catch (error) {
+    console.error("PUT /horse/{id} failed:", error);
+    return { ok: false, error: SAVE_FAILED, status: 502 };
+  }
+
+  if (response.status === 404) {
+    throw new Response("Horse not found", { status: 404 });
+  }
+  if (!response.ok) {
+    const body = await response.text().catch(() => "");
+    console.error(`PUT /horse/{id} answered ${response.status}: ${body}`);
+    // The backend explains its own validation rules (e.g. "Must provide a
+    // name") as plain text; anything else isn't meant for users.
+    const isMessage =
+      response.status === 400 && response.headers.get("Content-Type")?.startsWith("text/plain");
+    return isMessage && body
+      ? { ok: false, error: body, status: 400 }
+      : { ok: false, error: SAVE_FAILED, status: 502 };
+  }
+
+  return { ok: true };
 }
 
 async function parseResponse<T extends z.ZodType>(

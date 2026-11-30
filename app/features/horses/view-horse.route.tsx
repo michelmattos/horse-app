@@ -22,7 +22,15 @@ export default function ViewHorse({ loaderData }: Route.ComponentProps) {
       <Link to="/horses" className="inline-block text-blue-700 hover:underline dark:text-blue-500">
         Back to horses
       </Link>
-      <h1 className="text-2xl font-semibold">{formatValue(horse.name)}</h1>
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-2xl font-semibold">{formatValue(horse.name)}</h1>
+        <Link
+          to={`/horses/${encodeURIComponent(horse.id)}/edit`}
+          className="text-blue-700 hover:underline dark:text-blue-500"
+        >
+          Edit
+        </Link>
+      </div>
       <HorseDetails type={horse.type} profile={horse.profile} />
     </main>
   );
