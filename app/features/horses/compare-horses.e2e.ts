@@ -15,7 +15,8 @@ test("compares two horses picked across pages", async ({ page, request }) => {
   const rows = page.getByRole("list").first().getByRole("listitem");
   const tray = page.getByRole("region", { name: "Comparison" });
 
-  // Wait for hydration: a click before it is lost.
+  // The server-rendered checkboxes ignore clicks until React has loaded and
+  // taken over the page, so wait for its scripts to finish loading first.
   await page.goto("/horses/", { waitUntil: "networkidle" });
   const first = await rows.nth(0).getByRole("link").textContent();
   await rows.nth(0).getByRole("checkbox").check();
