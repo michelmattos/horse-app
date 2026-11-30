@@ -5,20 +5,21 @@ const API_URL = "http://localhost:3016";
 // The backend's data may change, so compare whichever horses are listed first
 // on pages 1 and 2, creating horses until there is a second page.
 test("compares two horses picked across pages", async ({ page, request }) => {
-  const horses: unknown[] = await (await request.get(`${API_URL}/horse`)).json();
+  const response = await request.get(`${API_URL}/horse`);
+  const horses: unknown[] = await response.json();
   for (let count = horses.length; count < 12; count++) {
-    await request.put(`${API_URL}/horse`, { data: { name: "E2E horse", profile: {} } });
+    await request.put(`${API_URL}/horse`, {
+      data: { name: "E2E horse", profile: {} },
+    });
   }
   const rows = page.getByRole("list").first().getByRole("listitem");
   const tray = page.getByRole("region", { name: "Comparison" });
 
-  await page.goto("/horses/");
+  // Wait for hydration: a click before it is lost.
+  await page.goto("/horses/", { waitUntil: "networkidle" });
   const first = await rows.nth(0).getByRole("link").textContent();
-  // A click before hydration is lost, so retry until the tray shows the pick.
-  await expect(async () => {
-    await rows.nth(0).getByRole("checkbox").check();
-    await expect(tray).toBeVisible({ timeout: 1000 });
-  }).toPass();
+  await rows.nth(0).getByRole("checkbox").check();
+  await expect(tray).toBeVisible();
 
   await page.getByRole("link", { name: "Next" }).click();
   await expect(page.getByText(/^Page 2 of/)).toBeVisible();

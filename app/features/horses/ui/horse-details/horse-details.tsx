@@ -1,12 +1,11 @@
 import type { Horse } from "../../services/horse/horse.server";
-import { ANIMAL_TYPE_LABELS } from "../../utils/animal-type-labels";
 import { formatValue } from "../../utils/format-value";
 
 export type HorseDetailsProps = Pick<Horse, "type" | "profile">;
 
 export function HorseDetails({ type, profile }: HorseDetailsProps) {
   const fields = [
-    { label: "Type", value: type && ANIMAL_TYPE_LABELS[type] },
+    { label: "Type", value: type, className: "capitalize" },
     { label: "Favourite food", value: profile?.favouriteFood },
     // The backend doesn't state units; its values fit centimetres and kilograms.
     { label: "Height", value: profile?.physical?.height, unit: "cm" },
@@ -15,10 +14,10 @@ export function HorseDetails({ type, profile }: HorseDetailsProps) {
 
   return (
     <dl className="divide-y divide-gray-200 rounded-2xl border border-gray-200 dark:divide-gray-700 dark:border-gray-700">
-      {fields.map(({ label, value, unit }) => (
+      {fields.map(({ label, value, unit, className }) => (
         <div key={label} className="flex justify-between gap-4 px-4 py-3">
           <dt className="text-gray-600 dark:text-gray-300">{label}</dt>
-          <dd>{formatValue(value, unit)}</dd>
+          <dd className={className}>{formatValue(value, unit)}</dd>
         </div>
       ))}
     </dl>

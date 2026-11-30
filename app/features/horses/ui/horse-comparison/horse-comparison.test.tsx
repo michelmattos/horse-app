@@ -38,7 +38,7 @@ describe("HorseComparison", () => {
       "Artax",
       "Epona",
     ]);
-    expect(cellsOf("Type")).toEqual(["Horse", "-"]);
+    expect(cellsOf("Type")).toEqual(["horse", "-"]);
     expect(cellsOf("Favourite food")).toEqual(["Carrots", "-"]);
     expect(cellsOf("Height")).toEqual(["198.99 cm", "-"]);
     expect(cellsOf("Weight")).toEqual(["-", "-"]);

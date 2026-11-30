@@ -1,7 +1,6 @@
 import { Link } from "react-router";
 
 import type { Horse } from "../../services/horse/horse.server";
-import { ANIMAL_TYPE_LABELS } from "../../utils/animal-type-labels";
 import { formatValue } from "../../utils/format-value";
 import { barWidth, type StatRange } from "../../utils/stat-scale";
 
@@ -11,10 +10,7 @@ const LABEL_CLASS =
   "py-3 pr-2 pl-4 text-left font-normal break-words text-gray-600 dark:text-gray-300";
 
 const TEXT_ROWS = [
-  {
-    label: "Type",
-    valueOf: (horse: ComparedHorse) => horse.type && ANIMAL_TYPE_LABELS[horse.type],
-  },
+  { label: "Type", valueOf: (horse: ComparedHorse) => horse.type, className: "capitalize" },
   { label: "Favourite food", valueOf: (horse: ComparedHorse) => horse.profile?.favouriteFood },
 ];
 
@@ -78,14 +74,14 @@ export function HorseComparison({ horses, ranges }: HorseComparisonProps) {
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-          {TEXT_ROWS.map(({ label, valueOf }) => (
+          {TEXT_ROWS.map(({ label, valueOf, className = "" }) => (
             <tr key={label}>
               <th scope="row" className={LABEL_CLASS}>
                 {label}
               </th>
               {horses.map((horse, index) => (
                 <td key={horse.id} className={columnClass(index)}>
-                  <div className={`${valueClass(index)} break-words`}>
+                  <div className={`${valueClass(index)} break-words ${className}`}>
                     {formatValue(valueOf(horse))}
                   </div>
                 </td>
