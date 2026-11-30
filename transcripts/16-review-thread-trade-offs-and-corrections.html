@@ -1,0 +1,1102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>16 — Review Thread Trade-Offs and Corrections · AI Session Transcript</title>
+    <style>
+      :root {
+        --bg: #f8f9fb;
+        --surface: #ffffff;
+        --surface-subtle: #f1f3f7;
+        --surface-hover: #eaeef5;
+        --border: #e4e7ee;
+        --border-strong: #d0d5e0;
+        --text: #14171f;
+        --text-secondary: #525b6d;
+        --text-muted: #768096;
+        --accent: #2563eb;
+        --accent-soft: #eff6ff;
+        --accent-border: #bfdbfe;
+        --user-bubble-bg: #2563eb;
+        --user-bubble-text: #ffffff;
+        --user-code-bg: rgba(255, 255, 255, 0.18);
+        --code-bg: #f4f6fa;
+        --code-block-bg: #141821;
+        --code-block-header: #1d2330;
+        --code-block-text: #e6edf7;
+        --badge-claude-bg: #fef3eb;
+        --badge-claude-text: #b45309;
+        --badge-claude-border: #fed7aa;
+        --badge-gemini-bg: #eef2ff;
+        --badge-gemini-text: #4338ca;
+        --badge-gemini-border: #c7d2fe;
+        --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+        --shadow-md: 0 4px 16px rgba(16, 24, 40, 0.06);
+        --radius: 14px;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0e1015;
+          --surface: #151821;
+          --surface-subtle: #1c202c;
+          --surface-hover: #232838;
+          --border: #252a38;
+          --border-strong: #343b4f;
+          --text: #edf0f7;
+          --text-secondary: #a5b0c4;
+          --text-muted: #78849b;
+          --accent: #60a5fa;
+          --accent-soft: rgba(59, 130, 246, 0.14);
+          --accent-border: rgba(96, 165, 250, 0.35);
+          --user-bubble-bg: #2563eb;
+          --user-bubble-text: #ffffff;
+          --user-code-bg: rgba(255, 255, 255, 0.18);
+          --code-bg: #1e2330;
+          --code-block-bg: #0b0d12;
+          --code-block-header: #141822;
+          --code-block-text: #e6edf7;
+          --badge-claude-bg: rgba(217, 119, 6, 0.15);
+          --badge-claude-text: #fbbf24;
+          --badge-claude-border: rgba(251, 191, 36, 0.3);
+          --badge-gemini-bg: rgba(99, 102, 241, 0.18);
+          --badge-gemini-text: #a5b4fc;
+          --badge-gemini-border: rgba(165, 180, 252, 0.3);
+          --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+          --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
+        }
+      }
+
+      :root[data-theme="dark"] {
+        --bg: #0e1015;
+        --surface: #151821;
+        --surface-subtle: #1c202c;
+        --surface-hover: #232838;
+        --border: #252a38;
+        --border-strong: #343b4f;
+        --text: #edf0f7;
+        --text-secondary: #a5b0c4;
+        --text-muted: #78849b;
+        --accent: #60a5fa;
+        --accent-soft: rgba(59, 130, 246, 0.14);
+        --accent-border: rgba(96, 165, 250, 0.35);
+        --user-bubble-bg: #2563eb;
+        --user-bubble-text: #ffffff;
+        --user-code-bg: rgba(255, 255, 255, 0.18);
+        --code-bg: #1e2330;
+        --code-block-bg: #0b0d12;
+        --code-block-header: #141822;
+        --code-block-text: #e6edf7;
+        --badge-claude-bg: rgba(217, 119, 6, 0.15);
+        --badge-claude-text: #fbbf24;
+        --badge-claude-border: rgba(251, 191, 36, 0.3);
+        --badge-gemini-bg: rgba(99, 102, 241, 0.18);
+        --badge-gemini-text: #a5b4fc;
+        --badge-gemini-border: rgba(165, 180, 252, 0.3);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+        font-size: 15px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      /* Sticky top bar */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: color-mix(in srgb, var(--surface) 88%, transparent);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar-inner {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      .back-link:hover {
+        background: var(--surface-subtle);
+        text-decoration: none;
+      }
+
+      .topbar-title {
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .session-pill {
+        font-size: 12px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--surface-subtle);
+        color: var(--text-secondary);
+        flex-shrink: 0;
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 32px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-secondary);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      .icon-btn:hover {
+        background: var(--surface-subtle);
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .icon-btn[aria-disabled="true"] {
+        opacity: 0.35;
+        pointer-events: none;
+      }
+
+      /* Badges */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 9px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 500;
+        border: 1px solid var(--border);
+        background: var(--surface-subtle);
+        color: var(--text-secondary);
+        white-space: nowrap;
+      }
+
+      .badge-claude {
+        background: var(--badge-claude-bg);
+        color: var(--badge-claude-text);
+        border-color: var(--badge-claude-border);
+      }
+
+      .badge-gemini {
+        background: var(--badge-gemini-bg);
+        color: var(--badge-gemini-text);
+        border-color: var(--badge-gemini-border);
+      }
+
+      .badge-pr {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-color: var(--accent-border);
+      }
+
+      .badge-pr:hover {
+        text-decoration: none;
+        filter: brightness(0.95);
+      }
+
+      /* Main chat container */
+      .container {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 28px 20px 64px;
+      }
+
+      .session-header {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px 22px;
+        margin-bottom: 28px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .session-header h1 {
+        margin: 0 0 12px;
+        font-size: 22px;
+        line-height: 1.3;
+        letter-spacing: -0.02em;
+      }
+
+      .meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      .meta-note {
+        margin: 12px 0 0;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      /* Chat messages */
+      .chat {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .msg {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .msg-user {
+        align-items: flex-end;
+      }
+
+      .msg-assistant {
+        align-items: stretch;
+      }
+
+      .msg-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .msg-user .msg-meta {
+        padding-right: 4px;
+      }
+
+      .avatar {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .avatar-claude {
+        background: var(--badge-claude-bg);
+        color: var(--badge-claude-text);
+        border: 1px solid var(--badge-claude-border);
+      }
+
+      .avatar-gemini {
+        background: var(--badge-gemini-bg);
+        color: var(--badge-gemini-text);
+        border: 1px solid var(--badge-gemini-border);
+      }
+
+      .role-name {
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .bubble-user {
+        max-width: min(82%, 660px);
+        background: var(--user-bubble-bg);
+        color: var(--user-bubble-text);
+        padding: 12px 16px;
+        border-radius: 18px 18px 4px 18px;
+        box-shadow: var(--shadow-sm);
+        overflow-wrap: anywhere;
+      }
+
+      .bubble-user a {
+        color: #ffffff;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      .bubble-user.prose code {
+        background: var(--user-code-bg);
+        color: #ffffff;
+      }
+
+      .bubble-user.prose pre {
+        background: rgba(0, 0, 0, 0.25);
+      }
+
+      .bubble-user.prose blockquote {
+        background: rgba(255, 255, 255, 0.16);
+        border-left-color: rgba(255, 255, 255, 0.8);
+        color: rgba(255, 255, 255, 0.96);
+      }
+
+      .bubble-assistant {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px 22px;
+        box-shadow: var(--shadow-sm);
+        overflow-wrap: anywhere;
+      }
+
+      /* Prose styling inside messages */
+      .prose > :first-child {
+        margin-top: 0;
+      }
+      .prose > :last-child {
+        margin-bottom: 0;
+      }
+
+      .prose p {
+        margin: 0 0 12px;
+      }
+
+      .prose h1,
+      .prose h2,
+      .prose h3,
+      .prose h4 {
+        margin: 20px 0 8px;
+        line-height: 1.35;
+        letter-spacing: -0.01em;
+      }
+
+      .prose h1 {
+        font-size: 19px;
+      }
+      .prose h2 {
+        font-size: 17px;
+      }
+      .prose h3 {
+        font-size: 15.5px;
+      }
+      .prose h4 {
+        font-size: 14.5px;
+      }
+
+      .prose ul,
+      .prose ol {
+        margin: 0 0 12px;
+        padding-left: 22px;
+      }
+
+      .prose li {
+        margin: 4px 0;
+      }
+
+      .prose li > ul,
+      .prose li > ol {
+        margin: 4px 0;
+      }
+
+      .prose hr {
+        border: 0;
+        border-top: 1px solid var(--border);
+        margin: 18px 0;
+      }
+
+      .prose blockquote {
+        margin: 12px 0;
+        padding: 8px 14px;
+        border-left: 3px solid var(--accent);
+        background: var(--surface-subtle);
+        border-radius: 0 8px 8px 0;
+        color: var(--text-secondary);
+      }
+
+      .prose blockquote > :first-child {
+        margin-top: 0;
+      }
+      .prose blockquote > :last-child {
+        margin-bottom: 0;
+      }
+
+      .prose code {
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 0.87em;
+        background: var(--code-bg);
+        padding: 2px 5px;
+        border-radius: 5px;
+      }
+
+      /* Code blocks */
+      .code-block {
+        margin: 14px 0;
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--code-block-bg);
+        border: 1px solid var(--border);
+      }
+
+      .code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 12px;
+        background: var(--code-block-header);
+        color: #94a3b8;
+        font-size: 12px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+
+      .copy-btn {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: #cbd5e1;
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      .copy-btn:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+      }
+
+      .code-block pre {
+        margin: 0;
+        padding: 12px 14px;
+        overflow-x: auto;
+        color: var(--code-block-text);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .code-block pre code {
+        background: transparent;
+        padding: 0;
+        font-size: inherit;
+        color: inherit;
+      }
+
+      /* Tables */
+      .table-wrap {
+        margin: 14px 0;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+
+      .prose table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+      }
+
+      .prose th,
+      .prose td {
+        padding: 8px 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+
+      .prose th {
+        background: var(--surface-subtle);
+        font-weight: 600;
+      }
+
+      .prose tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .omitted-note {
+        font-style: italic;
+        color: var(--text-muted);
+      }
+
+      .bubble-user .omitted-note {
+        color: rgba(255, 255, 255, 0.85);
+      }
+
+      /* Bottom session pager */
+      .pager {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 36px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+      }
+
+      .pager-card {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+      }
+
+      .pager-card:hover {
+        background: var(--surface-subtle);
+        text-decoration: none;
+      }
+
+      .pager-card.next {
+        text-align: right;
+        align-items: flex-end;
+      }
+
+      .pager-label {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .pager-title {
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      /* Index page */
+      .hero {
+        margin-bottom: 24px;
+      }
+
+      .hero h1 {
+        margin: 0 0 8px;
+        font-size: 26px;
+        letter-spacing: -0.025em;
+      }
+
+      .hero p {
+        margin: 0 0 12px;
+        color: var(--text-secondary);
+      }
+
+      .info-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 18px;
+        font-size: 13.5px;
+        color: var(--text-secondary);
+        margin-bottom: 20px;
+      }
+
+      .info-box ul {
+        margin: 6px 0 0;
+        padding-left: 18px;
+      }
+
+      .info-box li {
+        margin: 3px 0;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .search-input {
+        flex: 1;
+        min-width: 220px;
+        padding: 9px 13px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 14px;
+        font-family: inherit;
+      }
+
+      .search-input:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: -1px;
+      }
+
+      .session-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .session-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 18px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        box-shadow: var(--shadow-sm);
+        transition:
+          border-color 0.15s ease,
+          background 0.15s ease;
+      }
+
+      .session-card:hover {
+        border-color: var(--border-strong);
+        background: var(--surface-subtle);
+        text-decoration: none;
+      }
+
+      .session-card-main {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .session-card-top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+
+      .session-card-title {
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .session-card-preview {
+        font-size: 13px;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .session-card-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      @media (max-width: 640px) {
+        .topbar-title {
+          display: none;
+        }
+        .bubble-user {
+          max-width: 92%;
+        }
+        .bubble-assistant {
+          padding: 14px 16px;
+        }
+        .pager {
+          grid-template-columns: 1fr;
+        }
+        .session-card {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .session-card-meta {
+          justify-content: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <a class="back-link" href="./index.html">← All sessions</a>
+          <span class="session-pill">16 / 18</span>
+          <span class="topbar-title">Review Thread Trade-Offs and Corrections</span>
+        </div>
+        <div class="topbar-right">
+          <a
+            class="icon-btn"
+            href="./15-skip-ci-jobs-without-impact.html"
+            title="Previous: Skip CI Jobs Without Impact"
+            >← Prev</a
+          >
+          <a
+            class="icon-btn"
+            href="./17-add-horse-creation-flow.html"
+            title="Next: Add Horse Creation Flow"
+            >Next →</a
+          >
+          <button type="button" id="theme-toggle" class="icon-btn">Dark</button>
+        </div>
+      </div>
+    </header>
+    <main class="container">
+      <section class="session-header">
+        <h1>16 — Review Thread Trade-Offs and Corrections</h1>
+        <div class="meta-row">
+          <span class="badge badge-claude">claude-opus-5-5</span>
+          <a
+            class="badge badge-pr"
+            href="https://github.com/michelmattos/horse-app/pull/14"
+            target="_blank"
+            rel="noopener noreferrer"
+            >PR #14</a
+          >
+          <span class="badge">2026-11-29 23:55 UTC</span>
+          <span class="badge">branch: docs/review-assumptions</span>
+          <span class="badge">10 messages</span>
+        </div>
+      </section>
+      <section class="chat">
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>23:55 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              Read
+              <a
+                href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                >ASSUMPTIONS.md</a
+              >
+              and then the thread 257ff92f-0838-4cdb-8c8a-3d75ae0718a5: any trade-offs or
+              overrides/corrections worth being added to it?
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>23:56 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Yes. The thread has one trade-off and three overrides worth adding. The capitalization
+              point (&quot;Horse&quot; shown vs. <code>horse</code> stored) is a minor display
+              choice the user never acted on, so I&#x27;d leave it out.
+            </p>
+            <p><strong>Technical Trade-Offs</strong></p>
+            <ul>
+              <li>
+                <strong><code>type</code> derived in the shared schema:</strong> A zod
+                <code>.transform</code> on <code>HorseSchema</code> adds <code>type</code> when it
+                parses the backend response, so every horse from <code>getHorse</code> and
+                <code>getAllHorses</code> has it and <code>Horse</code> includes it automatically.
+                The cost is that <code>Horse</code> no longer matches the backend contract exactly,
+                so a future edit flow must remove <code>type</code> before sending a horse back
+                through <code>PUT</code>.
+              </li>
+              <li>
+                <strong>UI props reuse the service&#x27;s <code>Horse</code> type:</strong>
+                <code>HorseDetailsProps</code> is
+                <code>Pick&lt;Horse, &quot;type&quot; | &quot;profile&quot;&gt;</code>, so the
+                schema is the only place that defines those shapes. A new animal type won&#x27;t
+                compile until it has a label. The cost is a type-only import from a
+                <code>.server.ts</code> module into a UI component. That import is removed before
+                the browser bundle is built, and a production build confirmed no server code reached
+                the bundle. <code>HorseList</code> still writes out its own props, so the two
+                components now follow different conventions.
+              </li>
+            </ul>
+            <p><strong>Overrides &amp; Corrections to AI-Generated Solutions</strong></p>
+            <ul>
+              <li>
+                <strong>Horse/pony rule placed in the view layer:</strong> The AI computed
+                <code>type</code> inside <code>HorseDetails</code> through a separate
+                <code>utils/animal-type.ts</code> helper. I pushed it into the data layer so the
+                whole app can read it, and the AI put it on the shared schema. I then pushed back on
+                keeping a one-caller helper in <code>utils/</code>, so the 400 kg rule became
+                private to <code>horse.server.ts</code>. Its boundary tests now run through
+                <code>getHorse</code> instead of the helper.
+              </li>
+              <li>
+                <strong>Hand-written props copying the <code>Horse</code> type:</strong> The AI
+                typed <code>HorseDetails</code> props by hand, repeating the
+                <code>profile</code> shape and the
+                <code>&quot;horse&quot; | &quot;pony&quot;</code> union. I overrode this to reuse
+                <code>Horse</code> with <code>Pick</code>.
+              </li>
+            </ul>
+            <p>
+              These could also go in as three overrides by splitting the first one into &quot;moved
+              to schema&quot; and &quot;removed util&quot;. I merged them because both are about
+              where the rule lives. Want me to commit these to <code>docs/review-assumptions</code>?
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>00:00 UTC</span></div>
+          <div class="bubble-user prose">
+            <blockquote>
+              <p>
+                HorseList still writes out its own props, so the two components now follow different
+                conventions.
+              </p>
+            </blockquote>
+            <p>Can you fix this in the code so it follows the same pattern as HorseDetails?</p>
+            <p>then update the ASSUMPTIONS.md</p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>00:00 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>Now the ASSUMPTIONS.md update, reflecting both components following the pattern.</p>
+            <p>
+              <code>HorseList</code> now gets its props from <code>Horse</code> the same way
+              <code>HorseDetails</code> does, and <code>ASSUMPTIONS.md</code> has the new entries.
+              Both changes are on <code>docs/review-assumptions</code>, not committed yet.
+            </p>
+            <ul>
+              <li>
+                <strong>Code</strong> (<a
+                  href="https://github.com/michelmattos/horse-app/blob/main/app/features/horses/ui/horse-list/horse-list.tsx"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >horse-list.tsx</a
+                >): <code>horses</code> is now
+                <code>Pick&lt;Horse, &quot;id&quot; | &quot;name&quot;&gt;[]</code>. Like
+                <code>HorseDetails</code>, it imports only the type from the horse service.
+              </li>
+              <li>
+                <strong
+                  ><a
+                    href="https://github.com/michelmattos/horse-app/blob/main/ASSUMPTIONS.md"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >ASSUMPTIONS.md</a
+                  >:</strong
+                >
+                two new trade-offs (<code>type</code> added by the shared schema, and UI props taken
+                from <code>Horse</code>) and two new overrides (the horse/pony rule moved out of the
+                view layer, and hand-written props replaced with <code>Horse</code>). Since
+                <code>HorseList</code> is fixed, I dropped the line about the two components
+                following different conventions. The props override now says the pattern was applied
+                to both.
+              </li>
+            </ul>
+            <p>
+              Format, lint, typecheck and the unit tests (60) pass; I didn&#x27;t run the end-to-end
+              tests. A production build shows no server code in the browser bundle. Want me to
+              commit and open a PR?
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>00:01 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              Isn&#x27;t the hand-written props correction and UI props trade-off the same thing?
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>00:02 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              They cover the same decision from two sides, and the doc already does this for other
+              decisions. <code>zod</code> and <code>.env</code> each have a trade-off entry and an
+              override entry:
+            </p>
+            <ul>
+              <li>
+                <strong>Trade-off:</strong> what the decision costs. Here that&#x27;s the type-only
+                import from a <code>.server.ts</code> module into UI components, and whether it
+                leaks into the browser bundle.
+              </li>
+              <li>
+                <strong>Override:</strong> who made the decision and what it replaced. Here
+                that&#x27;s the AI writing the props by hand and you switching them to
+                <code>Pick&lt;Horse, ...&gt;</code>.
+              </li>
+            </ul>
+            <p>
+              The wording barely repeats. The override never says why the change is better, and the
+              trade-off never mentions the AI. The schema <code>type</code> entries split the same
+              way.
+            </p>
+            <p>
+              If you&#x27;d rather record each decision once, I&#x27;d drop the override and add a
+              clause to the trade-off, such as &quot;(an override of AI-written hand-typed
+              props)&quot;. That would break the pairing the rest of the file uses, though, so
+              I&#x27;d keep both.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>00:05 UTC</span></div>
+          <div class="bubble-user prose"><p>keep both and commit the changes.</p></div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>00:05 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              I committed both changes on <code>docs/review-assumptions</code> as
+              <code>798ee25</code> (<code
+                >docs(assumptions): record horse type trade-offs and overrides</code
+              >). The commit message also mentions the <code>HorseList</code> props change. I
+              haven&#x27;t pushed it.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>00:12 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>rebase the worktree on latest main and then create a PR</p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>00:13 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              I opened
+              <a
+                href="https://github.com/michelmattos/horse-app/pull/14"
+                target="_blank"
+                rel="noopener noreferrer"
+                >PR #14</a
+              >
+              after rebasing the branch onto the latest <code>main</code>. The rebase picked up one
+              new commit (#13) with no conflicts.
+            </p>
+            <p>
+              After the rebase, typecheck and the unit tests (60) still pass. The production-build
+              check that no server code reaches the browser bundle was run before the rebase. Since
+              the change only touches docs and one type, the PR has no screenshots and the
+              description says why.
+            </p>
+          </div>
+        </article>
+      </section>
+      <nav class="pager" aria-label="Session navigation">
+        <a class="pager-card" href="./15-skip-ci-jobs-without-impact.html"
+          ><span class="pager-label">← Previous session</span
+          ><span class="pager-title">Skip CI Jobs Without Impact</span></a
+        >
+        <a class="pager-card next" href="./17-add-horse-creation-flow.html"
+          ><span class="pager-label">Next session →</span
+          ><span class="pager-title">Add Horse Creation Flow</span></a
+        >
+      </nav>
+    </main>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var saved = null;
+        try {
+          saved = localStorage.getItem("transcript-theme");
+        } catch (e) {}
+        if (saved === "dark" || saved === "light") root.setAttribute("data-theme", saved);
+
+        function currentTheme() {
+          var attr = root.getAttribute("data-theme");
+          if (attr === "dark" || attr === "light") return attr;
+          return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        }
+
+        function updateBtn() {
+          var btn = document.getElementById("theme-toggle");
+          if (!btn) return;
+          btn.textContent = currentTheme() === "dark" ? "Light" : "Dark";
+        }
+
+        document.addEventListener("click", function (e) {
+          var target = e.target;
+          if (target && target.id === "theme-toggle") {
+            var next = currentTheme() === "dark" ? "light" : "dark";
+            root.setAttribute("data-theme", next);
+            try {
+              localStorage.setItem("transcript-theme", next);
+            } catch (err) {}
+            updateBtn();
+            return;
+          }
+          if (target && target.classList && target.classList.contains("copy-btn")) {
+            var block = target.closest(".code-block");
+            var code = block && block.querySelector("pre code");
+            if (!code || !navigator.clipboard) return;
+            navigator.clipboard.writeText(code.textContent || "").then(function () {
+              var orig = target.textContent;
+              target.textContent = "Copied";
+              setTimeout(function () {
+                target.textContent = orig;
+              }, 1400);
+            });
+          }
+        });
+
+        updateBtn();
+      })();
+    </script>
+  </body>
+</html>

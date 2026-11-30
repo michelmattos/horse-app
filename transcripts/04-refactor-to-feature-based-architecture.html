@@ -1,0 +1,1287 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>04 — Refactor to Feature-Based Architecture · AI Session Transcript</title>
+    <style>
+      :root {
+        --bg: #f8f9fb;
+        --surface: #ffffff;
+        --surface-subtle: #f1f3f7;
+        --surface-hover: #eaeef5;
+        --border: #e4e7ee;
+        --border-strong: #d0d5e0;
+        --text: #14171f;
+        --text-secondary: #525b6d;
+        --text-muted: #768096;
+        --accent: #2563eb;
+        --accent-soft: #eff6ff;
+        --accent-border: #bfdbfe;
+        --user-bubble-bg: #2563eb;
+        --user-bubble-text: #ffffff;
+        --user-code-bg: rgba(255, 255, 255, 0.18);
+        --code-bg: #f4f6fa;
+        --code-block-bg: #141821;
+        --code-block-header: #1d2330;
+        --code-block-text: #e6edf7;
+        --badge-claude-bg: #fef3eb;
+        --badge-claude-text: #b45309;
+        --badge-claude-border: #fed7aa;
+        --badge-gemini-bg: #eef2ff;
+        --badge-gemini-text: #4338ca;
+        --badge-gemini-border: #c7d2fe;
+        --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+        --shadow-md: 0 4px 16px rgba(16, 24, 40, 0.06);
+        --radius: 14px;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0e1015;
+          --surface: #151821;
+          --surface-subtle: #1c202c;
+          --surface-hover: #232838;
+          --border: #252a38;
+          --border-strong: #343b4f;
+          --text: #edf0f7;
+          --text-secondary: #a5b0c4;
+          --text-muted: #78849b;
+          --accent: #60a5fa;
+          --accent-soft: rgba(59, 130, 246, 0.14);
+          --accent-border: rgba(96, 165, 250, 0.35);
+          --user-bubble-bg: #2563eb;
+          --user-bubble-text: #ffffff;
+          --user-code-bg: rgba(255, 255, 255, 0.18);
+          --code-bg: #1e2330;
+          --code-block-bg: #0b0d12;
+          --code-block-header: #141822;
+          --code-block-text: #e6edf7;
+          --badge-claude-bg: rgba(217, 119, 6, 0.15);
+          --badge-claude-text: #fbbf24;
+          --badge-claude-border: rgba(251, 191, 36, 0.3);
+          --badge-gemini-bg: rgba(99, 102, 241, 0.18);
+          --badge-gemini-text: #a5b4fc;
+          --badge-gemini-border: rgba(165, 180, 252, 0.3);
+          --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+          --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
+        }
+      }
+
+      :root[data-theme="dark"] {
+        --bg: #0e1015;
+        --surface: #151821;
+        --surface-subtle: #1c202c;
+        --surface-hover: #232838;
+        --border: #252a38;
+        --border-strong: #343b4f;
+        --text: #edf0f7;
+        --text-secondary: #a5b0c4;
+        --text-muted: #78849b;
+        --accent: #60a5fa;
+        --accent-soft: rgba(59, 130, 246, 0.14);
+        --accent-border: rgba(96, 165, 250, 0.35);
+        --user-bubble-bg: #2563eb;
+        --user-bubble-text: #ffffff;
+        --user-code-bg: rgba(255, 255, 255, 0.18);
+        --code-bg: #1e2330;
+        --code-block-bg: #0b0d12;
+        --code-block-header: #141822;
+        --code-block-text: #e6edf7;
+        --badge-claude-bg: rgba(217, 119, 6, 0.15);
+        --badge-claude-text: #fbbf24;
+        --badge-claude-border: rgba(251, 191, 36, 0.3);
+        --badge-gemini-bg: rgba(99, 102, 241, 0.18);
+        --badge-gemini-text: #a5b4fc;
+        --badge-gemini-border: rgba(165, 180, 252, 0.3);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+        font-size: 15px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      /* Sticky top bar */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: color-mix(in srgb, var(--surface) 88%, transparent);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar-inner {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      .back-link:hover {
+        background: var(--surface-subtle);
+        text-decoration: none;
+      }
+
+      .topbar-title {
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .session-pill {
+        font-size: 12px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--surface-subtle);
+        color: var(--text-secondary);
+        flex-shrink: 0;
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 32px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-secondary);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      .icon-btn:hover {
+        background: var(--surface-subtle);
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .icon-btn[aria-disabled="true"] {
+        opacity: 0.35;
+        pointer-events: none;
+      }
+
+      /* Badges */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 9px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 500;
+        border: 1px solid var(--border);
+        background: var(--surface-subtle);
+        color: var(--text-secondary);
+        white-space: nowrap;
+      }
+
+      .badge-claude {
+        background: var(--badge-claude-bg);
+        color: var(--badge-claude-text);
+        border-color: var(--badge-claude-border);
+      }
+
+      .badge-gemini {
+        background: var(--badge-gemini-bg);
+        color: var(--badge-gemini-text);
+        border-color: var(--badge-gemini-border);
+      }
+
+      .badge-pr {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-color: var(--accent-border);
+      }
+
+      .badge-pr:hover {
+        text-decoration: none;
+        filter: brightness(0.95);
+      }
+
+      /* Main chat container */
+      .container {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 28px 20px 64px;
+      }
+
+      .session-header {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px 22px;
+        margin-bottom: 28px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .session-header h1 {
+        margin: 0 0 12px;
+        font-size: 22px;
+        line-height: 1.3;
+        letter-spacing: -0.02em;
+      }
+
+      .meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      .meta-note {
+        margin: 12px 0 0;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      /* Chat messages */
+      .chat {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .msg {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .msg-user {
+        align-items: flex-end;
+      }
+
+      .msg-assistant {
+        align-items: stretch;
+      }
+
+      .msg-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .msg-user .msg-meta {
+        padding-right: 4px;
+      }
+
+      .avatar {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .avatar-claude {
+        background: var(--badge-claude-bg);
+        color: var(--badge-claude-text);
+        border: 1px solid var(--badge-claude-border);
+      }
+
+      .avatar-gemini {
+        background: var(--badge-gemini-bg);
+        color: var(--badge-gemini-text);
+        border: 1px solid var(--badge-gemini-border);
+      }
+
+      .role-name {
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .bubble-user {
+        max-width: min(82%, 660px);
+        background: var(--user-bubble-bg);
+        color: var(--user-bubble-text);
+        padding: 12px 16px;
+        border-radius: 18px 18px 4px 18px;
+        box-shadow: var(--shadow-sm);
+        overflow-wrap: anywhere;
+      }
+
+      .bubble-user a {
+        color: #ffffff;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      .bubble-user.prose code {
+        background: var(--user-code-bg);
+        color: #ffffff;
+      }
+
+      .bubble-user.prose pre {
+        background: rgba(0, 0, 0, 0.25);
+      }
+
+      .bubble-user.prose blockquote {
+        background: rgba(255, 255, 255, 0.16);
+        border-left-color: rgba(255, 255, 255, 0.8);
+        color: rgba(255, 255, 255, 0.96);
+      }
+
+      .bubble-assistant {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px 22px;
+        box-shadow: var(--shadow-sm);
+        overflow-wrap: anywhere;
+      }
+
+      /* Prose styling inside messages */
+      .prose > :first-child {
+        margin-top: 0;
+      }
+      .prose > :last-child {
+        margin-bottom: 0;
+      }
+
+      .prose p {
+        margin: 0 0 12px;
+      }
+
+      .prose h1,
+      .prose h2,
+      .prose h3,
+      .prose h4 {
+        margin: 20px 0 8px;
+        line-height: 1.35;
+        letter-spacing: -0.01em;
+      }
+
+      .prose h1 {
+        font-size: 19px;
+      }
+      .prose h2 {
+        font-size: 17px;
+      }
+      .prose h3 {
+        font-size: 15.5px;
+      }
+      .prose h4 {
+        font-size: 14.5px;
+      }
+
+      .prose ul,
+      .prose ol {
+        margin: 0 0 12px;
+        padding-left: 22px;
+      }
+
+      .prose li {
+        margin: 4px 0;
+      }
+
+      .prose li > ul,
+      .prose li > ol {
+        margin: 4px 0;
+      }
+
+      .prose hr {
+        border: 0;
+        border-top: 1px solid var(--border);
+        margin: 18px 0;
+      }
+
+      .prose blockquote {
+        margin: 12px 0;
+        padding: 8px 14px;
+        border-left: 3px solid var(--accent);
+        background: var(--surface-subtle);
+        border-radius: 0 8px 8px 0;
+        color: var(--text-secondary);
+      }
+
+      .prose blockquote > :first-child {
+        margin-top: 0;
+      }
+      .prose blockquote > :last-child {
+        margin-bottom: 0;
+      }
+
+      .prose code {
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 0.87em;
+        background: var(--code-bg);
+        padding: 2px 5px;
+        border-radius: 5px;
+      }
+
+      /* Code blocks */
+      .code-block {
+        margin: 14px 0;
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--code-block-bg);
+        border: 1px solid var(--border);
+      }
+
+      .code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 12px;
+        background: var(--code-block-header);
+        color: #94a3b8;
+        font-size: 12px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+
+      .copy-btn {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: #cbd5e1;
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      .copy-btn:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+      }
+
+      .code-block pre {
+        margin: 0;
+        padding: 12px 14px;
+        overflow-x: auto;
+        color: var(--code-block-text);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .code-block pre code {
+        background: transparent;
+        padding: 0;
+        font-size: inherit;
+        color: inherit;
+      }
+
+      /* Tables */
+      .table-wrap {
+        margin: 14px 0;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+
+      .prose table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+      }
+
+      .prose th,
+      .prose td {
+        padding: 8px 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+
+      .prose th {
+        background: var(--surface-subtle);
+        font-weight: 600;
+      }
+
+      .prose tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .omitted-note {
+        font-style: italic;
+        color: var(--text-muted);
+      }
+
+      .bubble-user .omitted-note {
+        color: rgba(255, 255, 255, 0.85);
+      }
+
+      /* Bottom session pager */
+      .pager {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 36px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+      }
+
+      .pager-card {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+      }
+
+      .pager-card:hover {
+        background: var(--surface-subtle);
+        text-decoration: none;
+      }
+
+      .pager-card.next {
+        text-align: right;
+        align-items: flex-end;
+      }
+
+      .pager-label {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .pager-title {
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      /* Index page */
+      .hero {
+        margin-bottom: 24px;
+      }
+
+      .hero h1 {
+        margin: 0 0 8px;
+        font-size: 26px;
+        letter-spacing: -0.025em;
+      }
+
+      .hero p {
+        margin: 0 0 12px;
+        color: var(--text-secondary);
+      }
+
+      .info-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 18px;
+        font-size: 13.5px;
+        color: var(--text-secondary);
+        margin-bottom: 20px;
+      }
+
+      .info-box ul {
+        margin: 6px 0 0;
+        padding-left: 18px;
+      }
+
+      .info-box li {
+        margin: 3px 0;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .search-input {
+        flex: 1;
+        min-width: 220px;
+        padding: 9px 13px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 14px;
+        font-family: inherit;
+      }
+
+      .search-input:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: -1px;
+      }
+
+      .session-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .session-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 18px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        box-shadow: var(--shadow-sm);
+        transition:
+          border-color 0.15s ease,
+          background 0.15s ease;
+      }
+
+      .session-card:hover {
+        border-color: var(--border-strong);
+        background: var(--surface-subtle);
+        text-decoration: none;
+      }
+
+      .session-card-main {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .session-card-top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+
+      .session-card-title {
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .session-card-preview {
+        font-size: 13px;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .session-card-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      @media (max-width: 640px) {
+        .topbar-title {
+          display: none;
+        }
+        .bubble-user {
+          max-width: 92%;
+        }
+        .bubble-assistant {
+          padding: 14px 16px;
+        }
+        .pager {
+          grid-template-columns: 1fr;
+        }
+        .session-card {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .session-card-meta {
+          justify-content: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <a class="back-link" href="./index.html">← All sessions</a>
+          <span class="session-pill">04 / 18</span>
+          <span class="topbar-title">Refactor to Feature-Based Architecture</span>
+        </div>
+        <div class="topbar-right">
+          <a
+            class="icon-btn"
+            href="./03-integrate-containerized-backend-api.html"
+            title="Previous: Integrate Containerized Backend API"
+            >← Prev</a
+          >
+          <a
+            class="icon-btn"
+            href="./05-get-horse-response-shape.html"
+            title="Next: GET /horse Response Shape"
+            >Next →</a
+          >
+          <button type="button" id="theme-toggle" class="icon-btn">Dark</button>
+        </div>
+      </div>
+    </header>
+    <main class="container">
+      <section class="session-header">
+        <h1>04 — Refactor to Feature-Based Architecture</h1>
+        <div class="meta-row">
+          <span class="badge badge-claude">claude-opus-5-5</span>
+          <a
+            class="badge badge-pr"
+            href="https://github.com/michelmattos/horse-app/pull/4"
+            target="_blank"
+            rel="noopener noreferrer"
+            >PR #4</a
+          >
+          <span class="badge">2026-11-29 07:41 UTC</span>
+          <span class="badge">branch: refactor/feature-based-architecture</span>
+          <span class="badge">6 messages</span>
+        </div>
+        <p class="meta-note">
+          <strong>Delegated reviews omitted:</strong> 2 subagent runs
+          (<code>claude-fable-5-2</code>, <code>gpt-6.2-astra</code>); findings are summarized in
+          the conversation below.
+        </p>
+      </section>
+      <section class="chat">
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>07:41 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              Refactor this project into a feature-based architecture. Each feature should live in
+              app/features/[feature-name] and include all the related pages as
+              <code>[page-name].route.tsx</code>. e2e test files should live close to their pages
+              and be called <code>[page-name].e2e.ts(x)</code>. Each feature folder can contains a
+              <code>ui</code>, <code>services</code> and <code>utils</code> folder. The
+              <code>ui</code> folder should contains all the UI components that are only used by
+              that feature, like <code>home/ui/welcome/</code> with the component and unit test file
+              (if existing) in there. The <code>services</code> folder should contains any service
+              only used by that feature, like <code>home/services/horse/</code> with the APIs that
+              are used by <code>loader</code> and <code>action</code> of a page.
+              <code>utils</code> should contain any utility module with reusable code that only that
+              feature use and does not fit in <code>ui</code> or <code>service</code> folder. There
+              should also be a <code>app/shared/{ui,services,utils}</code> folders for code reused
+              across 2 or more features. Features must not import code from other features (only
+              from <code>shared</code> is allowed).<br />Now refactor the existing codebase.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>07:42 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>Files moved; now adding a lint rule to enforce feature boundaries.</p>
+            <p>Dependencies aren&#x27;t installed in this worktree; installing them.</p>
+            <p>
+              Using an oxlint JS plugin for robust boundary checks (resolves relative and
+              <code>~/</code> imports, which <code>no-restricted-imports</code> can&#x27;t).
+            </p>
+            <p>
+              All violation forms are caught. Polishing the message, updating the README, then
+              running the full check suite.
+            </p>
+            <p>
+              Format, lint, typecheck and unit tests pass. Running e2e (Chromium) to confirm
+              Playwright finds the co-located test.
+            </p>
+            <p>
+              The project now uses the feature-based layout. Format, lint, typecheck, the unit test
+              and the e2e test all pass (I ran e2e in Chromium only). Nothing is committed yet.
+            </p>
+            <div class="code-block">
+              <div class="code-header">
+                <span>text</span><button type="button" class="copy-btn">Copy</button>
+              </div>
+              <pre><code>app/
+├── features/home/
+│   ├── home.route.tsx                    # was app/routes/home.tsx
+│   ├── home.e2e.ts                       # was e2e/home.e2e.ts
+│   ├── services/horse/horse.server.ts    # new: getHorses(), used by the loader
+│   └── ui/welcome/                       # welcome.tsx, welcome.test.tsx, logos
+├── shared/{ui,services,utils}/.gitkeep   # empty for now
+├── config.server.ts                      # unchanged location
+├── routes.ts                             # → features/home/home.route.tsx
+└── root.tsx</code></pre>
+            </div>
+            <p><strong>Other changes:</strong></p>
+            <ul>
+              <li>
+                <strong>Horse service:</strong> the <code>fetch /horse</code> code moved out of the
+                loader into <code>getHorses()</code>. It has a <code>.server.ts</code> suffix so it
+                can&#x27;t end up in the browser bundle.
+              </li>
+              <li>
+                <strong>Test config:</strong> Playwright now looks for tests under
+                <code>app/</code> instead of <code>e2e/</code>, and the now-unused
+                <code>e2e/**</code> exclusion is gone from the Vitest config.
+              </li>
+              <li>
+                <strong>Import rule:</strong> a new lint rule,
+                <code>architecture/feature-boundaries</code> in
+                <a
+                  href="https://github.com/michelmattos/horse-app/blob/main/lint/architecture-plugin.js"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >lint/architecture-plugin.js</a
+                >, runs as part of <code>bun run lint</code>. It blocks a feature from importing
+                another feature, and <code>shared</code> from importing any feature. It catches
+                <code>~/</code> imports, relative imports, re-exports and dynamic
+                <code>import()</code>. I checked it against throwaway files that broke each rule. It
+                relies on oxlint&#x27;s JS plugin support, which oxlint labels alpha, so a future
+                oxlint update could change how it behaves.
+              </li>
+              <li>
+                <strong>README:</strong> added a &quot;Project Structure&quot; section describing
+                the conventions.
+              </li>
+            </ul>
+            <p>
+              <strong>Decision for you:</strong> I left
+              <code>app/config.server.ts</code> (<code>API_URL</code>) at the app root next to
+              <code>root.tsx</code> and <code>routes.ts</code>, because it&#x27;s app-wide settings.
+              It doesn&#x27;t belong to one feature, and it isn&#x27;t shared code either. If
+              you&#x27;d rather it live in <code>app/shared/utils/</code>, it&#x27;s a one-line
+              move.
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>07:56 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              Ask both fable and astra to do an adversarial review about this rearchitecture then
+              synthesize their findings and report back
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>07:57 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Both reviews are running: Fable as a Claude subagent, and Astra
+              (<code>gpt-6.2-astra</code>) in Adversarial review: feature-based rearchitecture
+              (astra). Each was told not to modify anything. Once both finish, I&#x27;ll combine
+              their findings into one report.
+            </p>
+            <p>
+              Astra&#x27;s review is in. Fable&#x27;s is still running; I&#x27;ll write the combined
+              report once it finishes.
+            </p>
+            <p>
+              Neither reviewer found a functional bug: build, typecheck, lint, format, unit tests
+              and e2e test discovery all pass. Both say the weak spot is the lint rule that enforces
+              feature isolation: it misses several import patterns, and nothing tests that it works.
+              Fable also flagged keeping <code>config.server.ts</code> at the app root, the same
+              choice I raised last turn. No files were changed.
+            </p>
+            <h3>Agreed by both</h3>
+            <ol>
+              <li>
+                <strong>Some import forms get past the rule</strong> (verified by both). The rule
+                only checks plain-string imports that start with <code>~/</code> or <code>.</code>.
+                Inside one feature, these all reach into another feature without an error:
+                <ul>
+                  <li>
+                    `<code>import(</code>../home/home.route<code>)</code>` (a template string)
+                  </li>
+                  <li>
+                    <code>&quot;/app/features/home/…&quot;</code> (an absolute path from the project
+                    root)
+                  </li>
+                  <li><code>require(...)</code> (Fable)</li>
+                  <li>
+                    <code>typeof import(...)</code> and Vite&#x27;s
+                    <code>import.meta.glob(&#x27;../home/*.route.tsx&#x27;)</code> (Astra). The glob
+                    form is the most worrying, because it would quietly pick up new home pages
+                    later.
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <strong>Don&#x27;t commit straight from the current staging area.</strong> The file
+                moves are staged, but the edits to <code>app/routes.ts</code> and
+                <code>playwright.config.ts</code> aren&#x27;t, and the new files
+                (<code>lint/</code>, <code>services/</code>, the <code>.gitkeep</code> files) are
+                untracked. A commit made without <code>git add -A</code> would still point at the
+                deleted <code>routes/home.tsx</code>.
+              </li>
+            </ol>
+            <h3>Raised by Fable only</h3>
+            <ol>
+              <li>
+                <strong
+                  >Any other folder under <code>app/</code> can relay a cross-feature import</strong
+                >
+                (verified). The rule only checks files inside <code>features/</code> and
+                <code>shared/</code>. So if <code>app/lib/x.ts</code> does
+                <code>export * from &quot;~/features/b/…&quot;</code>, any feature, or
+                <code>shared</code>, can import it without an error. That breaks the &quot;only from
+                <code>shared</code>&quot; requirement.
+              </li>
+              <li>
+                <strong><code>app/config.server.ts</code> doesn&#x27;t match the spec.</strong>
+                Features import it from the app root, and the README&#x27;s structure tree
+                doesn&#x27;t list it.
+              </li>
+              <li>
+                <strong>The rule has no tests.</strong> With one feature and an empty
+                <code>shared</code>, <code>bun run lint</code> would stay green even if the rule
+                stopped running. That could happen after an oxlint update (its plugin API is
+                labelled alpha) or if <code>lint/</code> were moved, since the rule finds
+                <code>app/</code> by a path relative to its own file. A test with a small set of
+                example files would be worth having under AGENTS.md.
+              </li>
+              <li>
+                <strong>The rule needs Node, and the CI lint job doesn&#x27;t set it up.</strong>
+                That job installs only bun, unlike the unit and e2e jobs, so the plugin runs on
+                whatever Node the runner happens to have.
+              </li>
+              <li>
+                <strong>Minor issues:</strong>
+                <ul>
+                  <li>
+                    A file placed directly in <code>app/features/</code> (such as an
+                    <code>index.ts</code>) is treated as a feature of its own, which gives confusing
+                    error messages.
+                  </li>
+                  <li>
+                    The README says &quot;<code>bun run lint</code> enforces this&quot;, which
+                    overstates what it covers.
+                  </li>
+                  <li>Playwright snapshot folders would be created inside <code>app/</code>.</li>
+                  <li>
+                    <code>.agents/skills/react-router/</code> still tells agents to put routes in
+                    <code>app/routes/</code>.
+                  </li>
+                </ul>
+              </li>
+            </ol>
+            <h3>Checked and fine</h3>
+            <ul>
+              <li>
+                <strong>Route types:</strong> they&#x27;re generated for the new
+                <code>home.route</code> location.
+              </li>
+              <li>
+                <strong>Server code stays out of the browser:</strong> the client bundle
+                doesn&#x27;t contain <code>API_URL</code> or <code>/horse</code>.
+              </li>
+              <li>
+                <strong>Test discovery:</strong> Vitest and Playwright each find only their own
+                files.
+              </li>
+              <li><strong>Docker and CI:</strong> unaffected by the move.</li>
+              <li><strong>Leftovers:</strong> no old directories or references remain.</li>
+              <li>
+                <strong>Rule coverage:</strong> it does catch the <code>~/</code> alias, relative
+                paths, <code>import type</code>, re-exports, <code>import(&quot;…&quot;)</code> with
+                a plain string, and <code>shared</code> importing a feature.
+              </li>
+            </ul>
+            <h3>Suggested fixes</h3>
+            <ul>
+              <li>
+                <strong>Rule:</strong>
+                <ul>
+                  <li>
+                    Check every file under <code>app/</code>, not just <code>features/</code> and
+                    <code>shared/</code>.
+                  </li>
+                  <li>
+                    Handle template strings without variables, <code>/app/</code> paths,
+                    <code>require</code>, and <code>import.meta.glob</code>.
+                  </li>
+                  <li>
+                    Read the path alias from <code>tsconfig.json</code> instead of hard-coding
+                    <code>~/</code>.
+                  </li>
+                  <li>Ignore files sitting directly in <code>app/features/</code>.</li>
+                </ul>
+              </li>
+              <li>
+                <strong><code>config.server.ts</code>:</strong> move it to
+                <code>app/shared/utils/</code>, or list app-root files explicitly as allowed and
+                document that in the README.
+              </li>
+              <li><strong>Tests:</strong> add one test for the rule using example files.</li>
+              <li><strong>CI:</strong> add <code>actions/setup-node</code> to the lint job.</li>
+              <li>
+                <strong>README:</strong> make the &quot;enforces this&quot; sentence accurate.
+              </li>
+            </ul>
+            <p>Should I apply these fixes?</p>
+          </div>
+        </article>
+        <article class="msg msg-user">
+          <div class="msg-meta"><span class="role-name">You</span><span>08:08 UTC</span></div>
+          <div class="bubble-user prose">
+            <p>
+              First, commit the current changes then apply the fixes (do not commit yet). About
+              config.server.ts, shouldn&#x27;t we remove it and instead use .env file?
+            </p>
+          </div>
+        </article>
+        <article class="msg msg-assistant">
+          <div class="msg-meta">
+            <span class="avatar avatar-claude" aria-hidden="true">C</span
+            ><span class="role-name">claude-opus-5-5</span><span>08:09 UTC</span>
+          </div>
+          <div class="bubble-assistant prose">
+            <p>
+              Committed as <code>9814430</code>. Checking how <code>.env</code> would reach server
+              code before deciding on <code>config.server.ts</code>.
+            </p>
+            <p>
+              Bun run doesn&#x27;t forward .env to the Node-based react-router process, and Vite
+              only exposes VITE_* variables, so the .env has to be loaded explicitly. I&#x27;m
+              checking oxlint&#x27;s plugin API next to test the rule.
+            </p>
+            <p>
+              Writing the hardened rule. Its project root now comes from the nearest
+              <code>tsconfig.json</code>, so it works from any directory and in tests.
+            </p>
+            <p>
+              Tests pass. Checking they actually fail when the rule is broken, and looking at
+              oxlint&#x27;s types so the plugin can be TypeScript and get type-checked.
+            </p>
+            <p>
+              oxlint doesn&#x27;t export public plugin types, so I&#x27;ll keep the plugin in JS and
+              add a small declaration file typed from <code>RuleTester.run</code>.
+            </p>
+            <p>Now the <code>.env</code> and config changes.</p>
+            <p>Updating CI and the README.</p>
+            <p>
+              Static checks pass. Now verifying at runtime that the dev server reads
+              <code>.env</code>, and that it fails clearly without it.
+            </p>
+            <p>
+              I committed the refactor as <code>9814430</code>, then applied the review fixes, which
+              are uncommitted as you asked. Format, lint, typecheck, unit tests (26), the production
+              build and the Chromium e2e test all pass.
+            </p>
+            <p>
+              <strong>On <code>config.server.ts</code> vs <code>.env</code>:</strong> I did both,
+              partly. <code>.env</code> is now where the value comes from, but some code still has
+              to read it, so I kept one small server-only reader at
+              <code>app/shared/utils/env.server.ts</code>. Without it, every service would call
+              <code>process.env.API_URL</code> directly, with no check and no single place that
+              marks it as server-only.
+            </p>
+            <ul>
+              <li>
+                <strong><code>.env</code> loading:</strong> <code>.env</code> doesn&#x27;t load on
+                its own here. <code>bun run</code> doesn&#x27;t pass it to the Node
+                <code>react-router</code> process, and Vite only gives app code
+                <code>VITE_*</code> variables. So <code>vite.config.ts</code> now loads
+                <code>.env</code> into <code>process.env</code> for the dev server and build.
+                Variables already set in the shell take precedence.
+              </li>
+              <li>
+                <strong>No more default:</strong> the hard-coded
+                <code>localhost:3016</code> fallback is gone. A missing <code>API_URL</code> now
+                stops with &quot;Copy .env.example to .env…&quot;. I tested both cases: the dev
+                server returns 200 with <code>.env</code> and a 500 with that message without it.
+              </li>
+              <li>
+                <strong>Production:</strong> <code>bun run start</code> and Docker read the real
+                environment, as <code>compose.yaml</code> already sets it. I also added
+                <code>.env</code> to <code>.dockerignore</code>.
+              </li>
+              <li>
+                <strong>Files:</strong> <code>.env.example</code> is committed.
+                <code>.gitignore</code> now ignores <code>.env.*</code> except the example. I
+                created a local <code>.env</code> from it for this worktree.
+              </li>
+            </ul>
+            <p>
+              <strong>Lint rule fixes</strong> (<a
+                href="https://github.com/michelmattos/horse-app/blob/main/lint/architecture-plugin.js"
+                target="_blank"
+                rel="noopener noreferrer"
+                >lint/architecture-plugin.js</a
+              >):
+            </p>
+            <ul>
+              <li>
+                A feature may now import only from itself, <code>app/shared</code> or packages, and
+                <code>shared</code> only from <code>shared</code> or packages. This blocks relaying
+                an import through another <code>app/</code> folder and features importing app-root
+                files.
+              </li>
+              <li>
+                It now catches template-string <code>import()</code> (including ones with
+                variables), <code>require</code>, <code>import x = require</code>,
+                <code>typeof import()</code>, <code>import.meta.glob</code>, root-absolute
+                <code>/app/...</code> paths, and symlinks.
+              </li>
+              <li>
+                The <code>~/</code> alias is read from <code>tsconfig.json</code> instead of being
+                hard-coded. The rule also finds the project by the nearest
+                <code>tsconfig.json</code>, so it works from any directory.
+              </li>
+              <li>
+                A loose file placed directly in <code>app/features/</code> is now reported as an
+                error rather than ignored, which is stricter than what I suggested last turn.
+              </li>
+            </ul>
+            <p>
+              <strong>Tests:</strong>
+              <a
+                href="https://github.com/michelmattos/horse-app/blob/main/lint/architecture-plugin.test.ts"
+                target="_blank"
+                rel="noopener noreferrer"
+                >lint/architecture-plugin.test.ts</a
+              >
+              runs one case per import form through oxlint&#x27;s own test tool. To confirm it
+              isn&#x27;t passing trivially, I broke two of the rule&#x27;s handlers and the matching
+              tests failed. oxlint has no public types for plugins, so a small
+              <code>architecture-plugin.d.ts</code> keeps typecheck happy.
+            </p>
+            <p>
+              <strong>CI and README:</strong> the lint job now installs Node 24. The README covers
+              the <code>.env</code> setup, <code>env.server.ts</code>, and states plainly that only
+              import boundaries are enforced, not naming or folder conventions.
+            </p>
+            <p>
+              I didn&#x27;t change the reviewers&#x27; lower-priority nits: where Playwright puts
+              snapshots, and the vendored <code>.agents</code> skill text that still says
+              <code>app/routes/</code>.
+            </p>
+          </div>
+        </article>
+      </section>
+      <nav class="pager" aria-label="Session navigation">
+        <a class="pager-card" href="./03-integrate-containerized-backend-api.html"
+          ><span class="pager-label">← Previous session</span
+          ><span class="pager-title">Integrate Containerized Backend API</span></a
+        >
+        <a class="pager-card next" href="./05-get-horse-response-shape.html"
+          ><span class="pager-label">Next session →</span
+          ><span class="pager-title">GET /horse Response Shape</span></a
+        >
+      </nav>
+    </main>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var saved = null;
+        try {
+          saved = localStorage.getItem("transcript-theme");
+        } catch (e) {}
+        if (saved === "dark" || saved === "light") root.setAttribute("data-theme", saved);
+
+        function currentTheme() {
+          var attr = root.getAttribute("data-theme");
+          if (attr === "dark" || attr === "light") return attr;
+          return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        }
+
+        function updateBtn() {
+          var btn = document.getElementById("theme-toggle");
+          if (!btn) return;
+          btn.textContent = currentTheme() === "dark" ? "Light" : "Dark";
+        }
+
+        document.addEventListener("click", function (e) {
+          var target = e.target;
+          if (target && target.id === "theme-toggle") {
+            var next = currentTheme() === "dark" ? "light" : "dark";
+            root.setAttribute("data-theme", next);
+            try {
+              localStorage.setItem("transcript-theme", next);
+            } catch (err) {}
+            updateBtn();
+            return;
+          }
+          if (target && target.classList && target.classList.contains("copy-btn")) {
+            var block = target.closest(".code-block");
+            var code = block && block.querySelector("pre code");
+            if (!code || !navigator.clipboard) return;
+            navigator.clipboard.writeText(code.textContent || "").then(function () {
+              var orig = target.textContent;
+              target.textContent = "Copied";
+              setTimeout(function () {
+                target.textContent = orig;
+              }, 1400);
+            });
+          }
+        });
+
+        updateBtn();
+      })();
+    </script>
+  </body>
+</html>
