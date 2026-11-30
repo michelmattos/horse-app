@@ -59,4 +59,22 @@ describe("ListHorses", () => {
       expect(checkbox).toBeEnabled();
     }
   });
+
+  it("hides the add link until every pick is undone", async () => {
+    const user = userEvent.setup();
+    renderListPage();
+    const addLink = { name: "Add horse" };
+
+    expect(await screen.findByRole("link", addLink)).toHaveAttribute("href", "/horses/add");
+    await user.click(screen.getByRole("checkbox", { name: "Compare Artax" }));
+    expect(screen.queryByRole("link", addLink)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("checkbox", { name: "Compare Artax" }));
+    expect(screen.getByRole("link", addLink)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("checkbox", { name: "Compare Artax" }));
+    await user.click(screen.getByRole("checkbox", { name: "Compare Epona" }));
+    expect(screen.queryByRole("link", addLink)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+    expect(screen.getByRole("link", addLink)).toBeInTheDocument();
+  });
 });
