@@ -72,6 +72,8 @@ app/
 │   └── [feature-name]/
 │       ├── [page-name].route.tsx   # route module (loader, action, component)
 │       ├── [page-name].e2e.ts      # Playwright test for that page
+│       ├── [page-name].route.test.tsx # unit tests for route behaviour E2E can't
+│       │                              # trigger (e.g. backend failures)
 │       ├── ui/[component]/         # components (+ unit tests) used only by this feature
 │       ├── services/[service]/     # APIs used by this feature's loaders/actions
 │       └── utils/                  # other helpers used only by this feature
