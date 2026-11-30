@@ -48,7 +48,7 @@ export default function ListHorses({ loaderData }: Route.ComponentProps) {
 
   return (
     <main className="container mx-auto max-w-xl space-y-6 px-4 pt-16 pb-4">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <h1 className="text-2xl font-semibold">Horses</h1>
         <CompareBar selected={selected} onClear={() => dispatch({ type: "clear" })} />
       </div>

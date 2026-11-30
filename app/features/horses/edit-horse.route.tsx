@@ -5,6 +5,7 @@ import { data, Form, Link, redirect, useNavigation } from "react-router";
 import { getHorse, updateHorse } from "./services/horse/horse.server";
 
 import type { Route } from "./+types/edit-horse.route";
+import { Button } from "./ui/button/button";
 import { formatValue } from "./utils/format-value";
 import { horseFormSchema } from "./utils/horse-form-schema";
 
@@ -76,13 +77,9 @@ export default function EditHorse({ loaderData, actionData }: Route.ComponentPro
         {/* The backend doesn't state units; its values fit centimetres and kilograms. */}
         <TextField label="Height (cm)" field={fields.height} inputMode="decimal" />
         <TextField label="Weight (kg)" field={fields.weight} inputMode="decimal" />
-        <button
-          type="submit"
-          disabled={isSaving}
-          className="rounded-lg bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800 disabled:opacity-60 dark:bg-blue-600 dark:hover:bg-blue-700"
-        >
+        <Button type="submit" disabled={isSaving}>
           {isSaving ? "Saving…" : "Save"}
-        </button>
+        </Button>
       </Form>
     </main>
   );
