@@ -24,7 +24,7 @@ describe("CompareBar", () => {
   it("can't compare a single horse", () => {
     renderBar(["1"]);
 
-    expect(screen.getByText("1 of 2 horses selected")).toBeInTheDocument();
+    expect(screen.getByText("1 of 2 selected")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Compare" })).toBeDisabled();
   });
 

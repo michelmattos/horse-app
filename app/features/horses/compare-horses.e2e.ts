@@ -20,7 +20,7 @@ test("compares two horses picked across pages", async ({ page, request }) => {
   await page.goto("/horses/", { waitUntil: "networkidle" });
   const first = await rows.nth(0).getByRole("link").textContent();
   await rows.nth(0).getByRole("checkbox").check();
-  await expect(page.getByText("1 of 2 horses selected")).toBeVisible();
+  await expect(page.getByText("1 of 2 selected")).toBeVisible();
   await expect(compare).toBeDisabled();
 
   await page.getByRole("button", { name: "Clear" }).click();
@@ -42,7 +42,7 @@ test("compares two horses picked across pages", async ({ page, request }) => {
 
   await page.goBack();
   await expect(page.getByText(/^Page 2 of/)).toBeVisible();
-  await expect(page.getByText(/horses selected/)).toBeHidden();
+  await expect(page.getByText(/ of 2 selected/)).toBeHidden();
 });
 
 test("responds 404 when comparing unknown horses", async ({ page }) => {

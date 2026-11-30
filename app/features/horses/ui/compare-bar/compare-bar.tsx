@@ -27,7 +27,7 @@ export function CompareBar({ selected, onClear }: CompareBarProps) {
   return (
     <div ref={barRef} className="flex w-full items-center gap-2 text-sm sm:w-auto">
       <span className="mr-auto pr-1 text-gray-600 dark:text-gray-300">
-        {selected.length} of {MAX_SELECTED} horses selected
+        {selected.length} of {MAX_SELECTED} selected
       </span>
       <button
         type="button"
