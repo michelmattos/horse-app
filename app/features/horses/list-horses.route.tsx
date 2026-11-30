@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { redirect } from "react-router";
 import { z } from "zod";
 
@@ -7,7 +8,7 @@ import type { Route } from "./+types/list-horses.route";
 import { CompareTray } from "./ui/compare-tray/compare-tray";
 import { HorseList } from "./ui/horse-list/horse-list";
 import { pageParamSchema, paginate } from "./utils/paginate";
-import { removeSelected, toggleSelected, useSelection } from "./utils/selection";
+import { removeSelected, syncSelected, toggleSelected, useSelection } from "./utils/selection";
 
 const PAGE_SIZE = 10;
 
@@ -43,6 +44,7 @@ export async function loader(args: Route.LoaderArgs) {
 
 export default function ListHorses({ loaderData }: Route.ComponentProps) {
   const selected = useSelection();
+  useEffect(() => syncSelected(loaderData.horses), [loaderData.horses]);
 
   return (
     <main

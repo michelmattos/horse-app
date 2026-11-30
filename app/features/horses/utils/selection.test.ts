@@ -29,6 +29,16 @@ describe("selection", () => {
     expect(current()).toEqual([artax]);
   });
 
+  it("refreshes the names of picked horses without picking new ones", async () => {
+    const { toggleSelected, syncSelected, current } = await loadSelection();
+    toggleSelected(artax);
+    toggleSelected(epona);
+
+    syncSelected([{ id: "1", name: "Artax II" }, shadowfax]);
+
+    expect(current()).toEqual([{ id: "1", name: "Artax II" }, epona]);
+  });
+
   it("survives a page reload", async () => {
     (await loadSelection()).toggleSelected(artax);
 

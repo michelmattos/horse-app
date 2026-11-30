@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+const API_URL = "http://localhost:3016";
+
 // The backend's data may change, so compare whichever horses are listed first.
 test("compares two selected horses", async ({ page }) => {
   const rows = page.getByRole("list").first().getByRole("listitem");
@@ -31,6 +33,29 @@ test("compares two selected horses", async ({ page }) => {
   await page.goBack();
   await expect(tray).toContainText(first!);
   await expect(tray).toContainText(second!);
+});
+
+test("shows a picked horse's new name after editing it", async ({ page, request }) => {
+  const name = `Pick ${crypto.randomUUID()}`;
+  await request.put(`${API_URL}/horse`, { data: { name, profile: {} } });
+  const row = page.getByRole("listitem").filter({ hasText: name });
+  const tray = page.getByRole("region", { name: "Comparison" });
+
+  // New horses are listed last, and an out-of-range page shows the last one.
+  await page.goto("/horses?page=999999");
+  await expect(async () => {
+    await row.getByRole("checkbox").check();
+    await expect(tray).toBeVisible({ timeout: 1000 });
+  }).toPass();
+
+  await row.getByRole("link").click();
+  await page.getByRole("link", { name: "Edit" }).click();
+  await page.getByLabel("Name").fill(`${name} renamed`);
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("heading", { name: `${name} renamed` })).toBeVisible();
+  await page.getByRole("link", { name: "Back to horses" }).click();
+
+  await expect(tray).toContainText(`${name} renamed`);
 });
 
 test("responds 404 when comparing unknown horses", async ({ page }) => {

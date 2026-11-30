@@ -59,6 +59,15 @@ export function removeSelected(id: string) {
   save((selected ??= load()).filter((horse) => horse.id !== id));
 }
 
+export function syncSelected(horses: readonly SelectedHorse[]) {
+  const current = (selected ??= load());
+  const next = current.map((pick) => ({
+    id: pick.id,
+    name: horses.find(({ id }) => id === pick.id)?.name ?? pick.name,
+  }));
+  if (next.some((pick, index) => pick.name !== current[index].name)) save(next);
+}
+
 export function compareHref(ids: readonly string[]): string {
   const search = new URLSearchParams(ids.map((id) => ["id", id]));
   return `/horses/compare?${search}`;
