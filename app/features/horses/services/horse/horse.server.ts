@@ -2,6 +2,8 @@ import { z } from "zod";
 
 import { env } from "~/shared/utils/env.server";
 
+import type { HorseFormValues } from "../../utils/horse-form-schema";
+
 const HORSE_MIN_WEIGHT_KG = 400;
 
 // The backend only requires `name`: it stores and returns `null` for any
@@ -49,18 +51,11 @@ export async function getHorse(id: string): Promise<Horse> {
   return parseResponse(HorseSchema, response, "GET /horse/{id}", "Failed to load horse");
 }
 
-export interface HorseUpdate {
-  name: string;
-  favouriteFood?: string;
-  height?: number;
-  weight?: number;
-}
-
 export type UpdateHorseResult = { ok: true } | { ok: false; error: string; status: 400 | 502 };
 
 const SAVE_FAILED = "Could not save the horse. Please try again.";
 
-export async function updateHorse(id: string, update: HorseUpdate): Promise<UpdateHorseResult> {
+export async function updateHorse(id: string, update: HorseFormValues): Promise<UpdateHorseResult> {
   let response: Response;
   try {
     response = await fetch(`${env.API_URL}/horse/${encodeURIComponent(id)}`, {
