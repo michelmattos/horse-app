@@ -25,7 +25,7 @@ function renderListPage() {
 }
 
 describe("ListHorses", () => {
-  it("compares two picked horses in the order they were picked", async () => {
+  it("picks up to two horses and compares them in the order they were picked", async () => {
     const user = userEvent.setup();
     renderListPage();
 
@@ -38,6 +38,8 @@ describe("ListHorses", () => {
       "href",
       "/horses/compare/3/1",
     );
+    expect(screen.getByRole("checkbox", { name: "Compare Epona" })).toBeDisabled();
+    expect(screen.getByRole("checkbox", { name: "Compare Artax" })).toBeEnabled();
 
     await user.click(screen.getByRole("checkbox", { name: "Compare Shadowfax" }));
     expect(screen.getByText("1 of 2 selected")).toBeInTheDocument();

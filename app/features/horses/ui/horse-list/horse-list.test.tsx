@@ -4,18 +4,9 @@ import { describe, expect, it } from "vitest";
 
 import { HorseList } from "./horse-list";
 
-const horses = [
-  { id: "1", name: "Artax" },
-  { id: "2", name: "Shadowfax" },
-  { id: "3", name: "Epona" },
-];
+const horses = [{ id: "1", name: "Artax" }];
 
-function renderPage(
-  page: number,
-  totalPages: number,
-  selected: string[] = [],
-  canSelectMore = true,
-) {
+function renderPage(page: number, totalPages: number) {
   const Stub = createRoutesStub([
     {
       path: "/horses",
@@ -24,8 +15,8 @@ function renderPage(
           horses={horses}
           page={page}
           totalPages={totalPages}
-          selected={selected}
-          canSelectMore={canSelectMore}
+          selected={[]}
+          canSelectMore
           onToggle={() => {}}
         />
       ),
@@ -64,13 +55,5 @@ describe("HorseList", () => {
   it("omits pagination when everything fits on one page", () => {
     renderPage(1, 1);
     expect(screen.queryByRole("navigation", { name: "Pagination" })).not.toBeInTheDocument();
-  });
-
-  it("only lets the selected horses be toggled once no more can be selected", () => {
-    renderPage(1, 1, ["1", "3"], false);
-
-    expect(screen.getByRole("checkbox", { name: "Compare Artax" })).toBeEnabled();
-    expect(screen.getByRole("checkbox", { name: "Compare Epona" })).toBeEnabled();
-    expect(screen.getByRole("checkbox", { name: "Compare Shadowfax" })).toBeDisabled();
   });
 });

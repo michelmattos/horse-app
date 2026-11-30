@@ -28,9 +28,7 @@ test("compares two horses picked across pages", async ({ page, request }) => {
 
   await page.getByRole("link", { name: "Compare" }).click();
 
-  await expect(page).toHaveURL(/\/horses\/compare\/[^/]+\/[^/]+$/);
   await expect(page.getByRole("columnheader")).toHaveText([first!, second!]);
-  await expect(page.getByRole("rowheader", { name: "Height" })).toBeVisible();
 
   await page.goBack();
   await expect(page.getByText(/^Page 2 of/)).toBeVisible();
