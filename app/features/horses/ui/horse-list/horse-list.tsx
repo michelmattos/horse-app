@@ -26,11 +26,14 @@ export function HorseList({
 
   return (
     <div className="space-y-6">
-      <ul className="divide-y divide-gray-200 overflow-hidden rounded-2xl border border-gray-200 dark:divide-gray-700 dark:border-gray-700">
+      <ul className="divide-y divide-gray-200 rounded-2xl border border-gray-200 dark:divide-gray-700 dark:border-gray-700">
         {horses.map((horse) => {
           const isSelected = selected.includes(horse.id);
           return (
-            <li key={horse.id} className="flex hover:bg-gray-50 dark:hover:bg-gray-800">
+            <li
+              key={horse.id}
+              className="flex first:rounded-t-2xl last:rounded-b-2xl hover:bg-gray-50 dark:hover:bg-gray-800"
+            >
               <label className="flex shrink-0 items-center pr-1 pl-4">
                 <input
                   type="checkbox"

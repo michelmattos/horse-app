@@ -7,9 +7,14 @@ import { HorseComparison, type StatRange } from "./ui/horse-comparison/horse-com
 import { formatValue } from "./utils/format-value";
 
 function statRange(values: readonly (number | null | undefined)[]): StatRange | null {
-  const known = values.filter((value) => value != null);
-  if (known.length === 0) return null;
-  return { min: Math.min(...known), max: Math.max(...known) };
+  let range: StatRange | null = null;
+  for (const value of values) {
+    if (value == null) continue;
+    range = range
+      ? { min: Math.min(range.min, value), max: Math.max(range.max, value) }
+      : { min: value, max: value };
+  }
+  return range;
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
@@ -23,19 +28,19 @@ export function meta({ loaderData }: Route.MetaArgs) {
 }
 
 export async function loader({ params }: Route.LoaderArgs) {
-  const ids = [params.firstId, params.secondId];
   if (params.firstId === params.secondId) {
     throw new Response("Horses not found", { status: 404 });
   }
 
   const horses = await getAllHorses();
-  const compared = ids.flatMap((id) => horses.find((horse) => horse.id === id) ?? []);
-  if (compared.length !== ids.length) {
+  const first = horses.find(({ id }) => id === params.firstId);
+  const second = horses.find(({ id }) => id === params.secondId);
+  if (!first || !second) {
     throw new Response("Horses not found", { status: 404 });
   }
 
   return {
-    horses: compared,
+    horses: [first, second] as const,
     ranges: {
       height: statRange(horses.map(({ profile }) => profile?.physical?.height)),
       weight: statRange(horses.map(({ profile }) => profile?.physical?.weight)),

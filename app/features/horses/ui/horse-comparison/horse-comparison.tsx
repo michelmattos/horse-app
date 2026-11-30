@@ -28,7 +28,7 @@ const TEXT_ROWS = [
 ];
 
 export interface HorseComparisonProps {
-  horses: ComparedHorse[];
+  horses: readonly [ComparedHorse, ComparedHorse];
   /** Range of each stat across all horses, so bar lengths are comparable between pages. */
   ranges: { height: StatRange | null; weight: StatRange | null };
 }
@@ -110,7 +110,7 @@ export function HorseComparison({ horses, ranges }: HorseComparisonProps) {
                 const value = valueOf(horse);
                 return (
                   <td key={horse.id} className={columnClass(index)}>
-                    <div className={`${valueClass(index)} whitespace-nowrap tabular-nums`}>
+                    <div className={`${valueClass(index)} break-words tabular-nums`}>
                       {formatValue(value, unit)}
                     </div>
                     <div

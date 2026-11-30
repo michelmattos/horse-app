@@ -14,21 +14,22 @@ test("compares two horses picked across pages", async ({ page, request }) => {
   }
   const rows = page.getByRole("list").first().getByRole("listitem");
 
-  // The server-rendered checkboxes ignore clicks until React has loaded and
-  // taken over the page, so wait for its scripts to finish loading first.
-  await page.goto("/horses/", { waitUntil: "networkidle" });
-  const first = await rows.nth(0).getByRole("link").textContent();
+  // Compare by link (horse id), as parallel tests may rename these horses.
+  await page.goto("/horses/");
+  const first = await rows.nth(0).getByRole("link").getAttribute("href");
   await rows.nth(0).getByRole("checkbox").check();
   await expect(page.getByText("1 of 2 selected")).toBeVisible();
 
   await page.getByRole("link", { name: "Next" }).click();
   await expect(page.getByText(/^Page 2 of/)).toBeVisible();
-  const second = await rows.nth(0).getByRole("link").textContent();
+  const second = await rows.nth(0).getByRole("link").getAttribute("href");
   await rows.nth(0).getByRole("checkbox").check();
 
   await page.getByRole("link", { name: "Compare" }).click();
 
-  await expect(page.getByRole("columnheader")).toHaveText([first!, second!]);
+  const headers = page.getByRole("columnheader").getByRole("link");
+  await expect(headers.nth(0)).toHaveAttribute("href", first!);
+  await expect(headers.nth(1)).toHaveAttribute("href", second!);
 
   await page.goBack();
   await expect(page.getByText(/^Page 2 of/)).toBeVisible();
