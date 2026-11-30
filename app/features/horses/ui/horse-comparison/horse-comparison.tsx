@@ -2,9 +2,22 @@ import { Link } from "react-router";
 
 import type { Horse } from "../../services/horse/horse.server";
 import { formatValue } from "../../utils/format-value";
-import { barWidth, type StatRange } from "../../utils/stat-scale";
 
 type ComparedHorse = Pick<Horse, "id" | "name" | "type" | "profile">;
+
+export interface StatRange {
+  min: number;
+  max: number;
+}
+
+// Keeps the smallest value in the range visible as a bar rather than an empty track.
+const MIN_WIDTH = 6;
+
+/** Width in percent of a bar for `value`, scaled from the range's minimum to its maximum. */
+function barWidth(value: number, { min, max }: StatRange): number {
+  if (max === min) return 100;
+  return MIN_WIDTH + ((100 - MIN_WIDTH) * (value - min)) / (max - min);
+}
 
 const LABEL_CLASS =
   "py-3 pr-2 pl-4 text-left font-normal break-words text-gray-600 dark:text-gray-300";

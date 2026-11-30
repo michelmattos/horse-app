@@ -3,9 +3,14 @@ import { Link } from "react-router";
 import { getAllHorses } from "./services/horse/horse.server";
 
 import type { Route } from "./+types/compare-horses.route";
-import { HorseComparison } from "./ui/horse-comparison/horse-comparison";
+import { HorseComparison, type StatRange } from "./ui/horse-comparison/horse-comparison";
 import { formatValue } from "./utils/format-value";
-import { statRange } from "./utils/stat-scale";
+
+function statRange(values: readonly (number | null | undefined)[]): StatRange | null {
+  const known = values.filter((value) => value != null);
+  if (known.length === 0) return null;
+  return { min: Math.min(...known), max: Math.max(...known) };
+}
 
 export function meta({ loaderData }: Route.MetaArgs) {
   return [
