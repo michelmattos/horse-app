@@ -47,6 +47,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v7
         with:
@@ -59,11 +61,55 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # PRs run only tests affected by the diff; pushes to main run everything.
       - name: Run unit tests
-        run: bun run test:run
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ -n "$BASE_REF" ]; then
+            bun run test:run --changed "origin/$BASE_REF"
+          else
+            bun run test:run
+          fi
+
+  changes:
+    name: Detect app changes
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.diff.outputs.app }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # E2E specs drive the browser and import no app code, so Playwright's
+      # --only-changed can't map app changes to them. Instead, skip E2E only
+      # when every changed file is known not to affect the running app.
+      # The diff is captured on its own line so a git error fails the step
+      # (`run` uses `bash -e` without pipefail, and `if` conditions ignore -e).
+      # --no-renames keeps the source path of a file moved into a skipped path.
+      - id: diff
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ -z "$BASE_REF" ]; then
+            app=true
+          else
+            changed=$(git diff --name-only --no-renames "origin/$BASE_REF...HEAD" --)
+            if grep -qvE '^([^/]*\.md|\.agents/.*|\.claude/.*|lint/.*|app/.*\.test\.tsx?|vitest\.(config|setup)\.ts|\.oxlintrc\.json|\.oxfmtrc\.json)$' <<< "$changed"; then
+              app=true
+            else
+              app=false
+            fi
+          fi
+          echo "app=$app" | tee -a "$GITHUB_OUTPUT"
 
   e2e:
     name: E2E tests
+    needs: changes
+    # A skipped job satisfies the required check, so only an explicit
+    # app=false may skip E2E; a failed `changes` job leaves it empty and E2E runs.
+    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
