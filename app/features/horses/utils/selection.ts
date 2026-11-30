@@ -1,25 +1,14 @@
-import type { Horse } from "../services/horse/horse.server";
-
 export const MAX_SELECTED = 2;
 
-export type SelectedHorse = Pick<Horse, "id" | "name">;
+export type SelectionAction = { type: "toggle"; id: string } | { type: "clear" };
 
-export type SelectionAction =
-  | { type: "toggle"; horse: SelectedHorse }
-  | { type: "remove"; id: string };
-
-export function selectionReducer(
-  selected: SelectedHorse[],
-  action: SelectionAction,
-): SelectedHorse[] {
+export function selectionReducer(selected: string[], action: SelectionAction): string[] {
   switch (action.type) {
     case "toggle":
-      if (selected.some(({ id }) => id === action.horse.id)) {
-        return selected.filter(({ id }) => id !== action.horse.id);
-      }
-      return selected.length < MAX_SELECTED ? [...selected, action.horse] : selected;
-    case "remove":
-      return selected.filter(({ id }) => id !== action.id);
+      if (selected.includes(action.id)) return selected.filter((id) => id !== action.id);
+      return selected.length < MAX_SELECTED ? [...selected, action.id] : selected;
+    case "clear":
+      return [];
   }
 }
 

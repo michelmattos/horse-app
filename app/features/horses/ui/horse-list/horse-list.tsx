@@ -2,14 +2,14 @@ import { Link } from "react-router";
 
 import type { Horse } from "../../services/horse/horse.server";
 import { formatValue } from "../../utils/format-value";
-import { MAX_SELECTED, type SelectedHorse } from "../../utils/selection";
+import { MAX_SELECTED } from "../../utils/selection";
 
 export interface HorseListProps {
   horses: Pick<Horse, "id" | "name">[];
   page: number;
   totalPages: number;
   selected: string[];
-  onToggle: (horse: SelectedHorse) => void;
+  onToggle: (id: string) => void;
 }
 
 export function HorseList({ horses, page, totalPages, selected, onToggle }: HorseListProps) {
@@ -30,7 +30,7 @@ export function HorseList({ horses, page, totalPages, selected, onToggle }: Hors
                   value={horse.id}
                   checked={isSelected}
                   disabled={!isSelected && selected.length >= MAX_SELECTED}
-                  onChange={() => onToggle(horse)}
+                  onChange={() => onToggle(horse.id)}
                   className="size-4 accent-blue-700 disabled:opacity-40 dark:accent-blue-500"
                 />
                 <span className="sr-only">Compare {formatValue(horse.name)}</span>

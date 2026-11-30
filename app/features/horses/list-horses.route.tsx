@@ -5,7 +5,7 @@ import { z } from "zod";
 import { getAllHorses } from "./services/horse/horse.server";
 
 import type { Route } from "./+types/list-horses.route";
-import { CompareTray } from "./ui/compare-tray/compare-tray";
+import { CompareBar } from "./ui/compare-bar/compare-bar";
 import { HorseList } from "./ui/horse-list/horse-list";
 import { pageParamSchema, paginate } from "./utils/paginate";
 import { selectionReducer } from "./utils/selection";
@@ -47,18 +47,18 @@ export default function ListHorses({ loaderData }: Route.ComponentProps) {
   const [selected, dispatch] = useReducer(selectionReducer, []);
 
   return (
-    <main
-      className={`container mx-auto max-w-xl space-y-6 px-4 pt-16 ${selected.length > 0 ? "pb-24" : "pb-4"}`}
-    >
-      <h1 className="text-2xl font-semibold">Horses</h1>
+    <main className="container mx-auto max-w-xl space-y-6 px-4 pt-16 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <h1 className="text-2xl font-semibold">Horses</h1>
+        <CompareBar selected={selected} onClear={() => dispatch({ type: "clear" })} />
+      </div>
       <HorseList
         horses={loaderData.horses}
         page={loaderData.page}
         totalPages={loaderData.totalPages}
-        selected={selected.map(({ id }) => id)}
-        onToggle={(horse) => dispatch({ type: "toggle", horse })}
+        selected={selected}
+        onToggle={(id) => dispatch({ type: "toggle", id })}
       />
-      <CompareTray selected={selected} onRemove={(id) => dispatch({ type: "remove", id })} />
     </main>
   );
 }

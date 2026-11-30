@@ -14,8 +14,3 @@ body {
     color-scheme: dark;
   }
 }
-
-/* Keeps focused controls from scrolling under the fixed comparison tray. */
-html:has([data-compare-tray]) {
-  scroll-padding-bottom: 6rem;
-}
