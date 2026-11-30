@@ -1,9 +1,10 @@
 import { Link } from "react-router";
 
+import type { Horse } from "../../services/horse/horse.server";
 import { formatValue } from "../../utils/format-value";
 
 export interface HorseListProps {
-  horses: { id: string; name: string }[];
+  horses: Pick<Horse, "id" | "name">[];
   page: number;
   totalPages: number;
 }
