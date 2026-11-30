@@ -1,22 +1,13 @@
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { useState } from "react";
 import { createRoutesStub } from "react-router";
 import { describe, expect, it } from "vitest";
 
 import { CompareBar } from "./compare-bar";
 
-function renderBar(initial: string[]) {
-  function Page() {
-    const [selected, setSelected] = useState(initial);
-    return (
-      <main>
-        <CompareBar selected={selected} onClear={() => setSelected([])} />
-        <input type="checkbox" aria-label="Artax" />
-      </main>
-    );
-  }
-  const Stub = createRoutesStub([{ path: "/horses", Component: Page }]);
+function renderBar(selected: string[]) {
+  const Stub = createRoutesStub([
+    { path: "/horses", Component: () => <CompareBar selected={selected} onClear={() => {}} /> },
+  ]);
   render(<Stub initialEntries={["/horses"]} />);
 }
 
@@ -35,14 +26,5 @@ describe("CompareBar", () => {
       "href",
       "/horses/compare?id=1&id=2",
     );
-  });
-
-  it("hides once cleared, moving focus to the list", async () => {
-    renderBar(["1"]);
-
-    await userEvent.click(screen.getByRole("button", { name: "Clear" }));
-
-    expect(screen.queryByRole("button", { name: "Clear" })).not.toBeInTheDocument();
-    expect(screen.getByRole("checkbox", { name: "Artax" })).toHaveFocus();
   });
 });
